@@ -379,22 +379,26 @@
               class="info-trigger"
               aria-label="Hướng dẫn khu vực khám phá tương tác"
               aria-expanded="false"
-              data-info-title="3 góc nhìn tương tác GDPT 2018"
-              data-info-body="<strong>Lộ trình 5 năm:</strong> theo dõi bước nhảy thời lượng và môn học mới từ Lớp 1 đến Lớp 5.<br><strong>So sánh 2 lớp:</strong> đặt 2 khối lớp cạnh nhau để thấy rõ chênh lệch tiết và mạch nội dung.<br><strong>Thời khóa biểu mẫu:</strong> mô phỏng lịch học 1 tuần khớp đúng 25, 28 hoặc 30 tiết bắt buộc/tuần."
+              data-info-title="5 góc nhìn tương tác GDPT 2018"
+              data-info-body="<strong>Lộ trình 5 năm:</strong> bước nhảy thời lượng và môn mới Lớp 1–5.<br><strong>Dòng chảy liên thông:</strong> sơ đồ tách nhánh Tự nhiên &amp; Xã hội và chuyển đổi Tự chọn sang Bắt buộc.<br><strong>So sánh 2 lớp:</strong> đặt 2 khối lớp cạnh nhau.<br><strong>Thời khóa biểu mẫu:</strong> mô phỏng lịch học khớp 25/28/30 tiết.<br><strong>Kế hoạch 35 tuần:</strong> phân bổ tiết từng mạch theo HK I &amp; HK II."
             >
               <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
             </button>
           </div>
           <div class="toggle-group explore-tabs" id="exploreTabs" role="tablist" aria-label="Chế độ khám phá">
             <button type="button" class="toggle-btn active" data-explore="journey" role="tab" aria-selected="true">Lộ trình 5 năm</button>
+            <button type="button" class="toggle-btn" data-explore="flow" role="tab" aria-selected="false">Dòng chảy liên thông</button>
             <button type="button" class="toggle-btn" data-explore="compare" role="tab" aria-selected="false">So sánh 2 lớp</button>
             <button type="button" class="toggle-btn" data-explore="schedule" role="tab" aria-selected="false">Thời khóa biểu mẫu</button>
+            <button type="button" class="toggle-btn" data-explore="planner" role="tab" aria-selected="false">Kế hoạch 35 tuần</button>
           </div>
         </div>
 
         <div id="exploreJourney" class="explore-view"></div>
+        <div id="exploreFlow" class="explore-view hidden"></div>
         <div id="exploreCompare" class="explore-view hidden"></div>
         <div id="exploreSchedule" class="explore-view hidden"></div>
+        <div id="explorePlanner" class="explore-view hidden"></div>
       </section>
 
       <!-- 4 Interactive Charts -->
@@ -1062,6 +1066,65 @@
 
   <!-- Toast Notification Stack -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Floating Offline Smart Q&A Assistant -->
+  <button
+    type="button"
+    class="qa-launcher"
+    id="btnQaLauncher"
+    aria-expanded="false"
+    aria-controls="qaPanel"
+    aria-label="Mở Trợ lý Hỏi nhanh GDPT 2018"
+  >
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+    <span>Hỏi nhanh GDPT</span>
+  </button>
+
+  <section id="qaPanel" class="qa-panel hidden" role="dialog" aria-modal="false" aria-labelledby="qaTitle">
+    <header class="qa-header">
+      <div class="qa-header-text">
+        <h3 class="qa-title" id="qaTitle">Trợ lý Tra cứu GDPT 2018</h3>
+        <div class="qa-sub">100% từ dữ liệu kiểm chứng · Không suy đoán</div>
+      </div>
+      <div class="qa-head-actions">
+        <button type="button" class="qa-icon-btn" id="btnQaClear" title="Làm mới hội thoại" aria-label="Làm mới hội thoại">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+          </svg>
+        </button>
+        <button type="button" class="qa-icon-btn" id="btnCloseQa" title="Đóng trợ lý" aria-label="Đóng trợ lý">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="qa-suggestions" id="qaSuggestions" aria-label="Câu hỏi gợi ý">
+      <button type="button" class="qa-chip" data-qa-query="Lớp 4 học bao nhiêu tiết Toán?">Lớp 4 bao nhiêu tiết Toán?</button>
+      <button type="button" class="qa-chip" data-qa-query="Tin học bắt đầu từ lớp mấy?">Tin học học từ lớp mấy?</button>
+      <button type="button" class="qa-chip" data-qa-query="Thông tư 17/2025 sửa gì ở Lịch sử và Địa lí?">TT 17/2025 sửa LS&amp;ĐL gì?</button>
+      <button type="button" class="qa-chip" data-qa-query="Âm nhạc lớp 1 có Lí thuyết âm nhạc không?">Âm nhạc L1 có Lí thuyết?</button>
+      <button type="button" class="qa-chip" data-qa-query="Tổng tiết bắt buộc 5 lớp là bao nhiêu?">Tổng tiết 5 lớp?</button>
+      <button type="button" class="qa-chip" data-qa-query="Hoạt động hướng nghiệp bắt đầu từ lớp nào?">Hướng nghiệp từ lớp nào?</button>
+    </div>
+
+    <div class="qa-messages" id="qaMessages" aria-live="polite"></div>
+
+    <form class="qa-form" id="qaForm">
+      <input
+        type="text"
+        id="qaInput"
+        class="qa-input"
+        placeholder="Hỏi số tiết, môn học, mạch, Thông tư..."
+        autocomplete="off"
+        aria-label="Nhập câu hỏi tra cứu GDPT 2018"
+      />
+      <button type="submit" class="btn btn-primary qa-send-btn">Hỏi</button>
+    </form>
+  </section>
 
   <script src="./vendor/gsap.min.js"></script>
   <script src="./data.js"></script>

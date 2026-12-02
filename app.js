@@ -127,11 +127,16 @@
     keyword: "",
     chart4Mode: "strands", // 'strands' | 'periods'
     traceView: "cards", // 'cards' | 'table'
-    exploreMode: "journey", // 'journey' | 'compare' | 'schedule'
+    exploreMode: "journey", // 'journey' | 'flow' | 'compare' | 'schedule' | 'planner'
     journeyClass: "L1",
+    flowStream: "split",
     compareA: "L1",
     compareB: "L4",
     scheduleClass: "L1",
+    plannerClass: "L3",
+    plannerSubject: "TOAN",
+    plannerAlloc: {},
+    qaOpen: false,
     tourIndex: -1,
     expandedRows: new Set(),
     allExpanded: false,
@@ -206,8 +211,10 @@
     explorePanel: document.getElementById("explorePanel"),
     exploreTabBtns: document.querySelectorAll("#exploreTabs .toggle-btn"),
     exploreJourney: document.getElementById("exploreJourney"),
+    exploreFlow: document.getElementById("exploreFlow"),
     exploreCompare: document.getElementById("exploreCompare"),
     exploreSchedule: document.getElementById("exploreSchedule"),
+    explorePlanner: document.getElementById("explorePlanner"),
 
     kpiTotalPeriods: document.getElementById("kpiTotalPeriods"),
     kpiTotalPeriodsSub: document.getElementById("kpiTotalPeriodsSub"),
@@ -262,6 +269,15 @@
     btnTourNext: document.getElementById("btnTourNext"),
     btnTourClose: document.getElementById("btnTourClose"),
     toastContainer: document.getElementById("toastContainer"),
+
+    btnQaLauncher: document.getElementById("btnQaLauncher"),
+    qaPanel: document.getElementById("qaPanel"),
+    btnQaClear: document.getElementById("btnQaClear"),
+    btnCloseQa: document.getElementById("btnCloseQa"),
+    qaSuggestions: document.getElementById("qaSuggestions"),
+    qaMessages: document.getElementById("qaMessages"),
+    qaForm: document.getElementById("qaForm"),
+    qaInput: document.getElementById("qaInput"),
 
     sourceSearch: document.getElementById("sourceSearch"),
     sourcesBody: document.getElementById("sourcesBody"),
@@ -2818,6 +2834,527 @@
     });
   }
 
+  // ========================================================================
+  // Món 3: Interactive 5-Year Curriculum Flow SVG
+  // ========================================================================
+  function getFlowPeriod(cls, mon) {
+    const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+    return rec ? Math.round(Number(rec.So_Tiet_Tuan || 0)) : 0;
+  }
+
+  function renderFlowView() {
+    if (!el.exploreFlow) return;
+    const activeStream = state.flowStream || "split";
+
+    const streams = [
+      {
+        id: "tv",
+        label: "Tiếng Việt (12 → 10 → 7t)",
+        color: "var(--subj-tv)",
+        title: "Tiếng Việt · Giảm dần để nhường quỹ tiết cho Toán và môn mới",
+        desc: `Giai đoạn đầu cấp tập trung đọc viết nền tảng với ${getFlowPeriod("L1", "TV")} tiết/tuần ở Lớp 1 và ${getFlowPeriod("L2", "TV")} tiết/tuần ở Lớp 2; từ Lớp 3–5 ổn định ${getFlowPeriod("L3", "TV")} tiết/tuần.`,
+        citation: "TT32-TONGTHE Mục IV.1.1 (Trang 8) & VBHN10 Trang 9",
+        refCls: "L1",
+        refMon: "TV",
+        sheetKey: "02_ThoiLuong_MonHoc",
+        sheetCtx: "TL-L1-TV",
+      },
+      {
+        id: "toan",
+        label: "Toán (3 → 5t)",
+        color: "var(--subj-toan)",
+        title: "Toán · Tăng tốc từ Lớp 2 và giữ vững 5 tiết/tuần",
+        desc: `Từ ${getFlowPeriod("L1", "TOAN")} tiết/tuần ở Lớp 1, môn Toán tăng lên ${getFlowPeriod("L2", "TOAN")} tiết/tuần ở Lớp 2 (+70 tiết/năm) và duy trì đến hết Lớp 5.`,
+        citation: "TT32-TONGTHE Mục IV.1.1 (Trang 8) & TT32-TOAN",
+        refCls: "L2",
+        refMon: "TOAN",
+        sheetKey: "02_ThoiLuong_MonHoc",
+        sheetCtx: "TL-L2-TOAN",
+      },
+      {
+        id: "split",
+        label: "TN&XH → Khoa học + LS&ĐL",
+        color: "var(--subj-lsdl)",
+        title: "Bước ngoặt Lớp 4 · Tự nhiên & Xã hội tách thành Khoa học và Lịch sử & Địa lí",
+        desc: `Ở Lớp 1–3, môn Tự nhiên và Xã hội học tích hợp ${getFlowPeriod("L1", "TNXH")} tiết/tuần (${(strandsByKey["L3|TNXH"] || []).length} mạch ở Lớp 3). Lên Lớp 4–5 tách đôi thành Khoa học (${getFlowPeriod("L4", "KHOA_HOC")} tiết/tuần) và Lịch sử & Địa lí (${getFlowPeriod("L4", "LSDL")} tiết/tuần, cập nhật TT 17/2025).`,
+        citation: "TT32-TNXH, TT32-KHOAHOC, TT32-LSDL & TT17/2025 Phụ lục I (Trang 6–7)",
+        refCls: "L4",
+        refMon: "LSDL",
+        sheetKey: "03_Mach_Noi_Dung",
+        sheetCtx: "MC-L4-LSDL",
+      },
+      {
+        id: "nn1",
+        label: "Ngoại ngữ 1 (Tự chọn → Bắt buộc)",
+        color: "var(--subj-nn1)",
+        title: "Chuyển trạng thái Lớp 3 · Ngoại ngữ 1 từ Tự chọn (2t) sang Bắt buộc (4t)",
+        desc: `Lớp 1–2 cho phép làm quen Tự chọn ${getFlowPeriod("L1", "NN1")} tiết/tuần; từ Lớp 3 trở đi trở thành môn Bắt buộc ${getFlowPeriod("L3", "NN1")} tiết/tuần (${fmtInt(140)} tiết/năm).`,
+        citation: "TT32-NN1-L1-2 & TT32-NN1-L3-12",
+        refCls: "L3",
+        refMon: "NN1",
+        sheetKey: "02_ThoiLuong_MonHoc",
+        sheetCtx: "TL-L3-NN1",
+      },
+      {
+        id: "tincn",
+        label: "Tin học & Công nghệ (Từ Lớp 3)",
+        color: "var(--subj-tincn)",
+        title: "Xuất hiện từ Lớp 3 · Tin học và Công nghệ bắt buộc 2 tiết/tuần",
+        desc: `Không có trong Lớp 1–2; bắt đầu giảng dạy bắt buộc từ Lớp 3 đến Lớp 5 với ${getFlowPeriod("L3", "TIN_CN")} tiết/tuần (${(strandsByKey["L3|TIN_CN"] || []).length} mạch nội dung công nghệ & tin học ở Lớp 3).`,
+        citation: "TT32-TIN (Trang 17–26) & TT32-CN (Trang 6–12)",
+        refCls: "L3",
+        refMon: "TIN_CN",
+        sheetKey: "03_Mach_Noi_Dung",
+        sheetCtx: "MC-L3-TIN_CN",
+      },
+    ];
+
+    const colX = [110, 285, 460, 635, 810];
+    const colGrades = [
+      { cls: "L1", name: "Lớp 1", sub: "25t bắt buộc/tuần" },
+      { cls: "L2", name: "Lớp 2", sub: "25t bắt buộc/tuần" },
+      { cls: "L3", name: "Lớp 3", sub: "28t bắt buộc/tuần" },
+      { cls: "L4", name: "Lớp 4", sub: "30t bắt buộc/tuần" },
+      { cls: "L5", name: "Lớp 5", sub: "30t bắt buộc/tuần" },
+    ];
+
+    const pathBetween = (x1, y1, x2, y2) => {
+      const mx = (x1 + x2) / 2;
+      return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+    };
+    const buildPoly = (pts) => {
+      let d = "";
+      for (let i = 0; i < pts.length - 1; i++) {
+        d += `${i === 0 ? `M ${pts[i][0]} ${pts[i][1]}` : ""} C ${(pts[i][0] + pts[i + 1][0]) / 2} ${pts[i][1]}, ${(pts[i][0] + pts[i + 1][0]) / 2} ${pts[i + 1][1]}, ${pts[i + 1][0]} ${pts[i + 1][1]}`;
+      }
+      return d;
+    };
+
+    const nodePill = (x, y, label, strokeColor, w = 114) => `
+      <g>
+        <rect class="flow-node-box" x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" stroke="${strokeColor}" />
+        <text class="flow-node-label" x="${x}" y="${y}">${escapeHtml(label)}</text>
+      </g>
+    `;
+
+    const isAct = (id) => (activeStream === id ? "is-active" : "is-dimmed");
+    const activeInfo = streams.find((s) => s.id === activeStream) || streams[2];
+
+    const svgHtml = `
+      <svg viewBox="0 0 920 385" class="flow-svg" role="img" aria-label="Sơ đồ dòng chảy liên thông 5 năm Tiểu học GDPT 2018">
+        ${colX
+          .map(
+            (x, idx) => `
+          <rect class="flow-col-bg" x="${x - 68}" y="54" width="136" height="318" rx="10" />
+          <text class="flow-col-title" x="${x}" y="22">${colGrades[idx].name}</text>
+          <text class="flow-col-sub" x="${x}" y="40">${colGrades[idx].sub}</text>
+        `
+          )
+          .join("")}
+
+        <!-- Stream 1: Tiếng Việt -->
+        <g class="flow-stream-group ${isAct("tv")}" data-flow-stream="tv" tabindex="0" role="button" aria-label="Luồng Tiếng Việt Lớp 1 đến Lớp 5">
+          <path class="flow-ribbon" stroke="var(--subj-tv)" stroke-width="11" stroke-opacity="0.72" d="${buildPoly([[colX[0], 86], [colX[1], 86], [colX[2], 86], [colX[3], 86], [colX[4], 86]])}" />
+          ${nodePill(colX[0], 86, `Tiếng Việt · ${getFlowPeriod("L1", "TV")}t`, "var(--subj-tv)")}
+          ${nodePill(colX[1], 86, `Tiếng Việt · ${getFlowPeriod("L2", "TV")}t`, "var(--subj-tv)")}
+          ${nodePill(colX[2], 86, `Tiếng Việt · ${getFlowPeriod("L3", "TV")}t`, "var(--subj-tv)")}
+          ${nodePill(colX[3], 86, `Tiếng Việt · ${getFlowPeriod("L4", "TV")}t`, "var(--subj-tv)")}
+          ${nodePill(colX[4], 86, `Tiếng Việt · ${getFlowPeriod("L5", "TV")}t`, "var(--subj-tv)")}
+        </g>
+
+        <!-- Stream 2: Toán -->
+        <g class="flow-stream-group ${isAct("toan")}" data-flow-stream="toan" tabindex="0" role="button" aria-label="Luồng Toán Lớp 1 đến Lớp 5">
+          <path class="flow-ribbon" stroke="var(--subj-toan)" stroke-width="8" stroke-opacity="0.76" d="${buildPoly([[colX[0], 144], [colX[1], 144], [colX[2], 144], [colX[3], 144], [colX[4], 144]])}" />
+          ${nodePill(colX[0], 144, `Toán · ${getFlowPeriod("L1", "TOAN")}t`, "var(--subj-toan)", 96)}
+          ${nodePill(colX[1], 144, `Toán · ${getFlowPeriod("L2", "TOAN")}t (+2)`, "var(--subj-toan)", 110)}
+          ${nodePill(colX[2], 144, `Toán · ${getFlowPeriod("L3", "TOAN")}t`, "var(--subj-toan)", 96)}
+          ${nodePill(colX[3], 144, `Toán · ${getFlowPeriod("L4", "TOAN")}t`, "var(--subj-toan)", 96)}
+          ${nodePill(colX[4], 144, `Toán · ${getFlowPeriod("L5", "TOAN")}t`, "var(--subj-toan)", 96)}
+        </g>
+
+        <!-- Stream 3: Tự nhiên & Xã hội -> Khoa học + Lịch sử & Địa lí -->
+        <g class="flow-stream-group ${isAct("split")}" data-flow-stream="split" tabindex="0" role="button" aria-label="Luồng Tự nhiên và Xã hội tách thành Khoa học và Lịch sử Địa lí">
+          <path class="flow-ribbon" stroke="var(--subj-tnxh)" stroke-width="7" stroke-opacity="0.78" d="${buildPoly([[colX[0], 222], [colX[1], 222], [colX[2], 222]])}" />
+          <path class="flow-ribbon" stroke="var(--subj-kh)" stroke-width="6" stroke-opacity="0.82" d="${pathBetween(colX[2], 222, colX[3], 198)} ${pathBetween(colX[3], 198, colX[4], 198)}" />
+          <path class="flow-ribbon" stroke="var(--subj-lsdl)" stroke-width="6" stroke-opacity="0.82" d="${pathBetween(colX[2], 222, colX[3], 246)} ${pathBetween(colX[3], 246, colX[4], 246)}" />
+          ${nodePill(colX[0], 222, `TN&XH · ${getFlowPeriod("L1", "TNXH")}t`, "var(--subj-tnxh)", 102)}
+          ${nodePill(colX[1], 222, `TN&XH · ${getFlowPeriod("L2", "TNXH")}t`, "var(--subj-tnxh)", 102)}
+          ${nodePill(colX[2], 222, `TN&XH · ${getFlowPeriod("L3", "TNXH")}t (tách)`, "var(--subj-tnxh)", 124)}
+          ${nodePill(colX[3], 198, `Khoa học · ${getFlowPeriod("L4", "KHOA_HOC")}t`, "var(--subj-kh)", 118)}
+          ${nodePill(colX[4], 198, `Khoa học · ${getFlowPeriod("L5", "KHOA_HOC")}t`, "var(--subj-kh)", 118)}
+          ${nodePill(colX[3], 246, `LS & ĐL · ${getFlowPeriod("L4", "LSDL")}t`, "var(--subj-lsdl)", 112)}
+          ${nodePill(colX[4], 246, `LS & ĐL · ${getFlowPeriod("L5", "LSDL")}t`, "var(--subj-lsdl)", 112)}
+        </g>
+
+        <!-- Stream 4: Ngoại ngữ 1 -->
+        <g class="flow-stream-group ${isAct("nn1")}" data-flow-stream="nn1" tabindex="0" role="button" aria-label="Luồng Ngoại ngữ 1 từ Tự chọn sang Bắt buộc">
+          <path class="flow-ribbon" stroke="var(--subj-nn1)" stroke-width="5" stroke-dasharray="7 5" stroke-opacity="0.72" d="${buildPoly([[colX[0], 300], [colX[1], 300], [colX[2], 300]])}" />
+          <path class="flow-ribbon" stroke="var(--subj-nn1)" stroke-width="8" stroke-opacity="0.82" d="${buildPoly([[colX[2], 300], [colX[3], 300], [colX[4], 300]])}" />
+          ${nodePill(colX[0], 300, `NN1 · ${getFlowPeriod("L1", "NN1")}t (TC)`, "var(--subj-nn1)", 106)}
+          ${nodePill(colX[1], 300, `NN1 · ${getFlowPeriod("L2", "NN1")}t (TC)`, "var(--subj-nn1)", 106)}
+          ${nodePill(colX[2], 300, `NN1 · ${getFlowPeriod("L3", "NN1")}t (BB)`, "var(--subj-nn1)", 110)}
+          ${nodePill(colX[3], 300, `NN1 · ${getFlowPeriod("L4", "NN1")}t (BB)`, "var(--subj-nn1)", 110)}
+          ${nodePill(colX[4], 300, `NN1 · ${getFlowPeriod("L5", "NN1")}t (BB)`, "var(--subj-nn1)", 110)}
+        </g>
+
+        <!-- Stream 5: Tin học & Công nghệ -->
+        <g class="flow-stream-group ${isAct("tincn")}" data-flow-stream="tincn" tabindex="0" role="button" aria-label="Luồng Tin học và Công nghệ từ Lớp 3">
+          <path class="flow-ribbon" stroke="var(--subj-tincn)" stroke-width="6" stroke-opacity="0.82" d="${buildPoly([[colX[2], 350], [colX[3], 350], [colX[4], 350]])}" />
+          ${nodePill(colX[2], 350, `Tin & CN · ${getFlowPeriod("L3", "TIN_CN")}t (Mới)`, "var(--subj-tincn)", 128)}
+          ${nodePill(colX[3], 350, `Tin & CN · ${getFlowPeriod("L4", "TIN_CN")}t`, "var(--subj-tincn)", 114)}
+          ${nodePill(colX[4], 350, `Tin & CN · ${getFlowPeriod("L5", "TIN_CN")}t`, "var(--subj-tincn)", 114)}
+        </g>
+      </svg>
+    `;
+
+    el.exploreFlow.innerHTML = `
+      <div class="flow-legend">
+        ${streams
+          .map(
+            (s) => `
+          <button type="button" class="flow-stream-btn ${activeStream === s.id ? "active" : ""}" data-flow-stream="${s.id}">
+            <span class="flow-swatch" style="background:${s.color};" aria-hidden="true"></span>
+            <span>${escapeHtml(s.label)}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="flow-wrap">${svgHtml}</div>
+
+      <div class="flow-callout">
+        <div class="flow-callout-head">
+          <h3 class="flow-callout-title">${escapeHtml(activeInfo.title)}</h3>
+          <span class="tag tag-ok">Khớp PDF gốc</span>
+        </div>
+        <p class="flow-callout-desc">${escapeHtml(activeInfo.desc)}</p>
+        <div class="flow-callout-actions">
+          <span class="schedule-meta-text">Nguồn: <code>${escapeHtml(activeInfo.citation)}</code></span>
+          <button type="button" class="row-chip-btn row-chip-ghost" id="btnFlowOpenDrawer">Mở mạch nội dung (${CLASS_LABELS[activeInfo.refCls]})</button>
+          ${linkifySheetRefs(`<span>Kiểm tra ở Sheet 2 / Sheet 3</span>`)}
+        </div>
+      </div>
+    `;
+
+    el.exploreFlow.querySelectorAll("[data-flow-stream]").forEach((node) => {
+      node.addEventListener("click", () => {
+        state.flowStream = node.dataset.flowStream;
+        renderFlowView();
+      });
+    });
+
+    const drawerBtn = document.getElementById("btnFlowOpenDrawer");
+    if (drawerBtn) {
+      drawerBtn.addEventListener("click", () => {
+        const key = `${activeInfo.refCls}|${activeInfo.refMon}`;
+        const rec = DATA.timetable.find((r) => r.Ma_Lop === activeInfo.refCls && r.Ma_Mon === activeInfo.refMon);
+        if (rec) openDrawer(rec, strandsByKey[key] || []);
+      });
+    }
+  }
+
+  // ========================================================================
+  // Món 4: 35-Week Teaching Plan Allocator
+  // ========================================================================
+  function getOrInitPlannerAlloc(cls, mon, forceReset = false) {
+    const key = `${cls}|${mon}`;
+    if (!forceReset && state.plannerAlloc[key]) {
+      return state.plannerAlloc[key];
+    }
+    const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+    const strands = strandsByKey[key] || [];
+    const target = rec ? Math.round(Number(rec.So_Tiet_Nam || 0)) : 0;
+
+    if (!strands.length) {
+      state.plannerAlloc[key] = { items: [] };
+      return state.plannerAlloc[key];
+    }
+
+    // Read explicit % weights when available (e.g., TT 17/2025 percentages in LS&DL)
+    const rawWeights = strands.map((s) => {
+      const m = `${s.Mo_Ta_Tom_Tat} ${s.Trang_Muc_Nguon}`.match(/(\d+(?:[.,]\d+)?)\s*%/);
+      return m ? parseFloat(m[1].replace(",", ".")) : 0;
+    });
+    const hasWeights = rawWeights.some((w) => w > 0);
+    const baseWeights = hasWeights
+      ? rawWeights.map((w) => (w > 0 ? w : 10))
+      : strands.map(() => 1);
+    const weightSum = baseWeights.reduce((a, b) => a + b, 0) || strands.length;
+
+    const periodsArr = baseWeights.map((w) => Math.max(1, Math.floor((target * w) / weightSum)));
+    let diff = target - periodsArr.reduce((a, b) => a + b, 0);
+    let idx = 0;
+    while (diff !== 0 && periodsArr.length > 0) {
+      if (diff > 0) {
+        periodsArr[idx % periodsArr.length] += 1;
+        diff -= 1;
+      } else if (periodsArr[idx % periodsArr.length] > 1) {
+        periodsArr[idx % periodsArr.length] -= 1;
+        diff += 1;
+      } else {
+        break;
+      }
+      idx += 1;
+    }
+
+    const half = Math.ceil(strands.length / 2);
+    const items = strands.map((s, i) => ({
+      Ma_Mach: s.Ma_Mach,
+      Ten_Mach_Noi_Dung: s.Ten_Mach_Noi_Dung,
+      Mo_Ta_Tom_Tat: s.Mo_Ta_Tom_Tat,
+      Trang_Muc_Nguon: s.Trang_Muc_Nguon,
+      Ma_Tai_Lieu: s.Ma_Tai_Lieu,
+      periods: periodsArr[i],
+      term: strands.length === 1 ? "Cả năm" : i < half ? "HK I" : "HK II",
+    }));
+
+    state.plannerAlloc[key] = { items };
+    return state.plannerAlloc[key];
+  }
+
+  function updatePlannerBudgetUI(cls, mon) {
+    const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+    const target = rec ? Math.round(Number(rec.So_Tiet_Nam || 0)) : 0;
+    const alloc = getOrInitPlannerAlloc(cls, mon);
+    const sum = alloc.items.reduce((s, it) => s + Number(it.periods || 0), 0);
+    const hk1 = alloc.items.reduce((s, it) => {
+      if (it.term === "HK I") return s + it.periods;
+      if (it.term === "Cả năm") return s + Math.round(it.periods * (18 / 35));
+      return s;
+    }, 0);
+    const hk2 = Math.max(0, sum - hk1);
+    const delta = sum - target;
+
+    const statsEl = document.getElementById("plannerBudgetStats");
+    const statusEl = document.getElementById("plannerStatusPill");
+    const fillEl = document.getElementById("plannerProgressFill");
+
+    if (statsEl) {
+      statsEl.innerHTML = `
+        <span>Tổng dự kiến: <strong>${fmtInt(sum)} / ${fmtInt(target)}</strong> tiết/năm</span>
+        <span>HK I (18 tuần): <strong>${fmtInt(hk1)} tiết</strong></span>
+        <span>HK II (17 tuần): <strong>${fmtInt(hk2)} tiết</strong></span>
+      `;
+    }
+    if (statusEl) {
+      statusEl.classList.remove("is-ok", "is-under", "is-over");
+      if (delta === 0) {
+        statusEl.classList.add("is-ok");
+        statusEl.textContent = "Khớp chuẩn 100%";
+      } else if (delta < 0) {
+        statusEl.classList.add("is-under");
+        statusEl.textContent = `Còn thiếu ${fmtInt(Math.abs(delta))} tiết`;
+      } else {
+        statusEl.classList.add("is-over");
+        statusEl.textContent = `Vượt chuẩn +${fmtInt(delta)} tiết`;
+      }
+    }
+    if (fillEl) {
+      const pct = target > 0 ? Math.min(100, Math.round((sum / target) * 100)) : 0;
+      fillEl.style.width = `${pct}%`;
+      fillEl.classList.remove("is-under", "is-over");
+      if (delta < 0) fillEl.classList.add("is-under");
+      if (delta > 0) fillEl.classList.add("is-over");
+    }
+  }
+
+  function renderPlannerView() {
+    if (!el.explorePlanner) return;
+    const gradeRows = DATA.timetable.filter((r) => r.Ma_Lop === state.plannerClass);
+    if (!gradeRows.some((r) => r.Ma_Mon === state.plannerSubject)) {
+      state.plannerSubject = gradeRows[0] ? gradeRows[0].Ma_Mon : "TV";
+    }
+    const rec = gradeRows.find((r) => r.Ma_Mon === state.plannerSubject) || gradeRows[0];
+    const target = rec ? Math.round(Number(rec.So_Tiet_Nam || 0)) : 0;
+    const alloc = getOrInitPlannerAlloc(state.plannerClass, state.plannerSubject);
+
+    const clsOptions = CLASSES.map(
+      (c) => `<option value="${c}" ${c === state.plannerClass ? "selected" : ""}>${CLASS_LABELS[c]}</option>`
+    ).join("");
+    const subjOptions = gradeRows
+      .map(
+        (r) =>
+          `<option value="${escapeHtml(r.Ma_Mon)}" ${r.Ma_Mon === state.plannerSubject ? "selected" : ""}>${escapeHtml(r.Ten_Mon_Hoc)} (${fmtInt(r.So_Tiet_Nam)} tiết · ${escapeHtml(r.Tinh_Chat)})</option>`
+      )
+      .join("");
+
+    const listHtml = alloc.items
+      .map(
+        (it, idx) => `
+      <div class="planner-item" data-planner-idx="${idx}">
+        <div class="planner-item-info">
+          <div class="planner-item-title">${idx + 1}. ${escapeHtml(it.Ten_Mach_Noi_Dung)}</div>
+          <div class="planner-item-desc">${escapeHtml(it.Mo_Ta_Tom_Tat)} · <code>${escapeHtml(it.Ma_Tai_Lieu)}</code></div>
+        </div>
+        <button type="button" class="planner-hk-btn" data-planner-term="${idx}" title="Bấm đổi giữa HK I, HK II và Cả năm">
+          ${escapeHtml(it.term)}
+        </button>
+        <input
+          type="range"
+          class="planner-slider"
+          min="1"
+          max="${Math.max(target, 1)}"
+          value="${it.periods}"
+          data-planner-slider="${idx}"
+          aria-label="Số tiết dự kiến cho ${escapeHtml(it.Ten_Mach_Noi_Dung)}"
+        />
+        <div class="planner-num-wrap">
+          <input
+            type="number"
+            class="planner-num-input"
+            min="1"
+            max="${Math.max(target * 2, 10)}"
+            value="${it.periods}"
+            data-planner-num="${idx}"
+            aria-label="Nhập số tiết cho ${escapeHtml(it.Ten_Mach_Noi_Dung)}"
+          />
+          <span>t</span>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+
+    el.explorePlanner.innerHTML = `
+      <div class="planner-toolbar">
+        <div class="planner-pickers">
+          <label class="compare-select-label">
+            Lớp:
+            <select id="plannerClassSel" class="compare-select">${clsOptions}</select>
+          </label>
+          <label class="compare-select-label">
+            Môn học:
+            <select id="plannerSubjSel" class="compare-select">${subjOptions}</select>
+          </label>
+        </div>
+        <div class="planner-actions">
+          <button type="button" class="btn btn-outline hero-mini-btn" id="btnPlannerReset">Phân bổ đều</button>
+          <button type="button" class="btn btn-outline hero-mini-btn" id="btnPlannerExportCsv">Xuất CSV kế hoạch</button>
+          <button type="button" class="btn btn-primary hero-mini-btn" id="btnPlannerPrint">In phiếu kế hoạch</button>
+        </div>
+      </div>
+
+      <div class="planner-budget-card">
+        <div class="planner-budget-top">
+          <div class="planner-budget-stats" id="plannerBudgetStats"></div>
+          <span class="planner-status-pill" id="plannerStatusPill"></span>
+        </div>
+        <div class="planner-progress-track" aria-hidden="true">
+          <div class="planner-progress-fill" id="plannerProgressFill"></div>
+        </div>
+      </div>
+
+      <div class="planner-list">${listHtml}</div>
+    `;
+
+    updatePlannerBudgetUI(state.plannerClass, state.plannerSubject);
+
+    const clsSel = document.getElementById("plannerClassSel");
+    const subjSel = document.getElementById("plannerSubjSel");
+    if (clsSel) {
+      clsSel.addEventListener("change", () => {
+        state.plannerClass = clsSel.value;
+        renderPlannerView();
+      });
+    }
+    if (subjSel) {
+      subjSel.addEventListener("change", () => {
+        state.plannerSubject = subjSel.value;
+        renderPlannerView();
+      });
+    }
+
+    el.explorePlanner.querySelectorAll("[data-planner-slider]").forEach((slider) => {
+      slider.addEventListener("input", () => {
+        const idx = Number(slider.dataset.plannerSlider);
+        const val = Math.max(1, parseInt(slider.value, 10) || 1);
+        alloc.items[idx].periods = val;
+        const numInput = el.explorePlanner.querySelector(`[data-planner-num="${idx}"]`);
+        if (numInput) numInput.value = String(val);
+        updatePlannerBudgetUI(state.plannerClass, state.plannerSubject);
+      });
+    });
+
+    el.explorePlanner.querySelectorAll("[data-planner-num]").forEach((numInput) => {
+      numInput.addEventListener("input", () => {
+        const idx = Number(numInput.dataset.plannerNum);
+        const val = Math.max(1, parseInt(numInput.value, 10) || 1);
+        alloc.items[idx].periods = val;
+        const slider = el.explorePlanner.querySelector(`[data-planner-slider="${idx}"]`);
+        if (slider) slider.value = String(Math.min(val, Number(slider.max)));
+        updatePlannerBudgetUI(state.plannerClass, state.plannerSubject);
+      });
+    });
+
+    el.explorePlanner.querySelectorAll("[data-planner-term]").forEach((btn) => {
+      const order = ["HK I", "HK II", "Cả năm"];
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.plannerTerm);
+        const cur = alloc.items[idx].term;
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        alloc.items[idx].term = next;
+        btn.textContent = next;
+        updatePlannerBudgetUI(state.plannerClass, state.plannerSubject);
+      });
+    });
+
+    const resetBtn = document.getElementById("btnPlannerReset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        getOrInitPlannerAlloc(state.plannerClass, state.plannerSubject, true);
+        renderPlannerView();
+        showToast("Đã cân bằng kế hoạch", `Tổng tiết các mạch khớp đúng ${fmtInt(target)} tiết/năm.`);
+      });
+    }
+
+    const csvBtn = document.getElementById("btnPlannerExportCsv");
+    if (csvBtn) {
+      csvBtn.addEventListener("click", () => {
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = ["STT,Ma_Lop,Ma_Mon,Ten_Mon_Hoc,Ma_Mach,Ten_Mach_Noi_Dung,Hoc_Ky,So_Tiet_Du_Kien,Nguon_PDF"];
+        alloc.items.forEach((it, i) => {
+          lines.push(
+            [
+              i + 1,
+              state.plannerClass,
+              state.plannerSubject,
+              rec ? rec.Ten_Mon_Hoc : "",
+              it.Ma_Mach,
+              it.Ten_Mach_Noi_Dung,
+              it.term,
+              it.periods,
+              `${it.Ma_Tai_Lieu} - ${it.Trang_Muc_Nguon}`,
+            ]
+              .map(esc)
+              .join(",")
+          );
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `De01_KeHoach35Tuan_${state.plannerClass}_${state.plannerSubject}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Đã xuất CSV kế hoạch 35 tuần", `Kế hoạch ${rec ? rec.Ten_Mon_Hoc : ""} (${CLASS_LABELS[state.plannerClass]}) đã được tải về.`);
+      });
+    }
+
+    const printBtn = document.getElementById("btnPlannerPrint");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        document.body.classList.add("printing-planner");
+        const cleanup = () => document.body.classList.remove("printing-planner");
+        window.addEventListener("afterprint", cleanup, { once: true });
+        window.print();
+        setTimeout(cleanup, 1200);
+      });
+    }
+  }
+
   function renderExplorePanel() {
     if (el.exploreTabBtns) {
       el.exploreTabBtns.forEach((b) => {
@@ -2827,12 +3364,252 @@
       });
     }
     if (el.exploreJourney) el.exploreJourney.classList.toggle("hidden", state.exploreMode !== "journey");
+    if (el.exploreFlow) el.exploreFlow.classList.toggle("hidden", state.exploreMode !== "flow");
     if (el.exploreCompare) el.exploreCompare.classList.toggle("hidden", state.exploreMode !== "compare");
     if (el.exploreSchedule) el.exploreSchedule.classList.toggle("hidden", state.exploreMode !== "schedule");
+    if (el.explorePlanner) el.explorePlanner.classList.toggle("hidden", state.exploreMode !== "planner");
 
     if (state.exploreMode === "journey") renderJourneyView();
+    if (state.exploreMode === "flow") renderFlowView();
     if (state.exploreMode === "compare") renderCompareView();
     if (state.exploreMode === "schedule") renderScheduleView();
+    if (state.exploreMode === "planner") renderPlannerView();
+  }
+
+  // ========================================================================
+  // Món 1: Offline Zero-Hallucination Smart Q&A Assistant
+  // ========================================================================
+  const SUBJECT_ALIASES = [
+    { code: "TV", keys: ["tieng viet", "ngu van", "tap doc"] },
+    { code: "TOAN", keys: ["toan", "so hoc", "hinh hoc"] },
+    { code: "NN1", keys: ["tieng anh", "ngoai ngu", "nn1"] },
+    { code: "DAO_DUC", keys: ["dao duc", "phap luat", "giao duc cong dan"] },
+    { code: "TNXH", keys: ["tu nhien va xa hoi", "tu nhien xa hoi", "tnxh"] },
+    { code: "LSDL", keys: ["lich su", "dia li", "dia ly", "lsdl", "tay nguyen"] },
+    { code: "KHOA_HOC", keys: ["khoa hoc"] },
+    { code: "TIN_CN", keys: ["tin hoc", "cong nghe", "may tinh", "tin_cn"] },
+    { code: "GDTC", keys: ["the duc", "the chat", "gdtc"] },
+    { code: "NGHE_THUAT", keys: ["nghe thuat", "am nhac", "mi thuat", "my thuat", "li thuyet am nhac"] },
+    { code: "HDTN", keys: ["trai nghiem", "huong nghiep", "hdtn", "chao co"] },
+    { code: "TDTTS", keys: ["dan toc", "thieu so", "tdtts"] },
+  ];
+
+  function detectGradeFromQuery(norm) {
+    const m = norm.match(/\b(?:lop\s*|l)([1-5])\b/);
+    return m ? `L${m[1]}` : null;
+  }
+
+  function detectSubjectFromQuery(norm) {
+    for (const item of SUBJECT_ALIASES) {
+      if (item.keys.some((k) => norm.includes(k))) return item.code;
+    }
+    return null;
+  }
+
+  function answerOfflineQuery(rawQuery) {
+    const norm = normalizeText(rawQuery).trim();
+    if (!norm) return null;
+
+    const cls = detectGradeFromQuery(norm);
+    const mon = detectSubjectFromQuery(norm);
+
+    // 1. Nuances & AI Audit Checks (Sheet 05)
+    if (norm.includes("li thuyet am nhac") || norm.includes("ly thuyet am nhac")) {
+      const a = DATA.audits.find((x) => String(x.Ma_Kiem_Tra).includes("NGHE_THUAT"));
+      return {
+        html: `<p>Mạch <strong>Lí thuyết âm nhạc</strong> KHÔNG có ở Lớp 1–3; chỉ bắt đầu học từ <strong>Lớp 4 và Lớp 5</strong>. Ngoài ra ở bảng Thời lượng (Sheet 02), Nghệ thuật giữ 1 dòng chung (70 tiết/năm = 2 tiết/tuần) để chống cộng đúp Âm nhạc &amp; Mĩ thuật.</p>`,
+        citation: a ? `${a.Van_Ban_PDF_Goc} · Bảng Sheet 05 (${a.Ma_Kiem_Tra})` : "TT32-AMNHAC Mục V.1 & V.2",
+        actions: [
+          { type: "drawer", label: "Xem Lớp 4 Nghệ thuật", cls: "L4", mon: "NGHE_THUAT" },
+          { type: "sheet", label: "Mở Sheet 05", sheet: "05_KiemChung_AI", ctx: "NGHE_THUAT" },
+        ],
+      };
+    }
+
+    if (norm.includes("huong nghiep")) {
+      const a = DATA.audits.find((x) => String(x.Ma_Kiem_Tra).includes("HDTN"));
+      return {
+        html: `<p>Mạch <strong>Hoạt động hướng nghiệp</strong> KHÔNG có ở Lớp 1 (Lớp 1 chỉ có 3 mạch: Hướng vào bản thân, Hướng đến xã hội, Hướng đến tự nhiên); mạch này <strong>chỉ bắt đầu từ Lớp 2 đến Lớp 5</strong>.</p>`,
+        citation: a ? `${a.Van_Ban_PDF_Goc} · Sheet 05 (${a.Ma_Kiem_Tra})` : "TT32-HDTN Trang 13–14, 16",
+        actions: [
+          { type: "drawer", label: "Xem HĐTN Lớp 1", cls: "L1", mon: "HDTN" },
+          { type: "drawer", label: "Xem HĐTN Lớp 2", cls: "L2", mon: "HDTN" },
+        ],
+      };
+    }
+
+    if (norm.includes("17/2025") || norm.includes("17 2025") || norm.includes("tay nguyen") || (norm.includes("lsdl") && norm.includes("sua"))) {
+      const l4 = strandsByKey["L4|LSDL"] || [];
+      const a = DATA.audits.find((x) => String(x.Ma_Kiem_Tra).includes("LSDL"));
+      return {
+        html: `<p><strong>Thông tư 17/2025/TT-BGDĐT (12/09/2025)</strong> sửa đổi môn Lịch sử và Địa lí ở Lớp 4–5: cập nhật tên vùng miền hiện hành (ví dụ: <em>Trung du và miền núi phía Bắc</em>, <em>Bắc Trung Bộ và Nam Trung Bộ</em>, <em>Địa phương em (tỉnh, thành phố)</em>), bãi bỏ mạch <em>Tây Nguyên</em> và tách đủ <strong>${l4.length} mạch</strong> ở Lớp 4 theo đúng tỷ trọng % mới.</p>`,
+        citation: a ? a.Van_Ban_PDF_Goc : "TT 17/2025/TT-BGDĐT Phụ lục I (Trang 6–7)",
+        actions: [
+          { type: "drawer", label: "Xem LS&ĐL Lớp 4", cls: "L4", mon: "LSDL" },
+          { type: "sheet", label: "Mở Sheet 03 (LSDL)", sheet: "03_Mach_Noi_Dung", ctx: "MC-L4-LSDL" },
+        ],
+      };
+    }
+
+    if (norm.includes("34/2020") || norm.includes("vbhn") || norm.includes("32/2018")) {
+      const srcHits = DATA.sources.slice(0, 4).concat(DATA.sources.filter((s) => /17|34|VBHN/i.test(s.Ma_Tai_Lieu)));
+      const uniq = [];
+      srcHits.forEach((s) => { if (!uniq.some((u) => u.Ma_Tai_Lieu === s.Ma_Tai_Lieu)) uniq.push(s); });
+      return {
+        html: `<p>Hệ thống chuẩn hóa đối chiếu từ <strong>${DATA.sources.length} văn bản PDF gốc</strong>, trụ cột gồm TT 32/2018/TT-BGDĐT, VBHN 10/VBHN-BGDĐT (2022), TT 34/2020/TT-BGDĐT và TT 17/2025/TT-BGDĐT.</p>`,
+        citation: uniq.slice(0, 4).map((s) => `${s.Ma_Tai_Lieu} (${s.Nam_Ban_Hanh})`).join(" · "),
+        actions: [{ type: "sheet", label: "Xem 20 nguồn (Sheet 01)", sheet: "01_DanhMucNguon", ctx: "" }],
+      };
+    }
+
+    // 2. Grade + Subject exact lookup
+    if (cls && mon) {
+      const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+      if (rec) {
+        const st = strandsByKey[`${cls}|${mon}`] || [];
+        const stPreview = st.slice(0, 4).map((s) => escapeHtml(s.Ten_Mach_Noi_Dung)).join("; ");
+        return {
+          html: `<p>Ở <strong>${escapeHtml(rec.Lop)}</strong>, môn <strong>${escapeHtml(rec.Ten_Mon_Hoc)}</strong> (${escapeHtml(rec.Tinh_Chat)}) có thời lượng <strong>${fmtInt(rec.So_Tiet_Nam)} tiết/năm</strong> (${fmtDec(rec.So_Tiet_Tuan, 1)} tiết/tuần) với <strong>${st.length} mạch nội dung</strong>.</p>${stPreview ? `<p>Mạch tiêu biểu: ${stPreview}${st.length > 4 ? "…" : ""}</p>` : ""}`,
+          citation: `${rec.Ma_Tai_Lieu} · ${rec.Trang_Muc_Nguon}`,
+          actions: [
+            { type: "drawer", label: `Mở chi tiết ${rec.Lop}`, cls, mon },
+            { type: "sheet", label: "Mở Sheet 02", sheet: "02_ThoiLuong_MonHoc", ctx: rec.Ma_Dong },
+          ],
+        };
+      }
+      const taught = DATA.timetable.filter((r) => r.Ma_Mon === mon).map((r) => `${r.Lop} (${fmtInt(r.So_Tiet_Nam)}t, ${r.Tinh_Chat})`);
+      const info = subjectInfoMap[mon];
+      return {
+        html: `<p>Theo CT GDPT 2018, môn <strong>${escapeHtml(info ? info.Ten_Mon_Hoc : mon)}</strong> <strong>KHÔNG được giảng dạy</strong> ở <strong>${CLASS_LABELS[cls]}</strong>.</p><p>Môn này chỉ học ở: ${taught.length ? escapeHtml(taught.join(" · ")) : "chưa có dữ liệu"}.</p>`,
+        citation: "TT32-TONGTHE Mục IV.1.1 (Trang 8–9)",
+        actions: [{ type: "sheet", label: "Xem toàn bộ Sheet 02", sheet: "02_ThoiLuong_MonHoc", ctx: mon }],
+      };
+    }
+
+    // 3. Subject across all 5 grades (e.g. "Tin học bắt đầu từ lớp mấy?")
+    if (mon && !cls) {
+      const recs = DATA.timetable.filter((r) => r.Ma_Mon === mon);
+      if (recs.length) {
+        const info = recs[0];
+        const summary = recs
+          .map((r) => `<strong>${r.Lop}</strong>: ${fmtDec(r.So_Tiet_Tuan, 0)}t/tuần (${fmtInt(r.So_Tiet_Nam)}t/năm, ${r.Tinh_Chat})`)
+          .join(" · ");
+        return {
+          html: `<p><strong>${escapeHtml(info.Ten_Mon_Hoc)}</strong> được giảng dạy từ <strong>${recs[0].Lop}</strong> đến <strong>${recs[recs.length - 1].Lop}</strong>:</p><p>${summary}</p>`,
+          citation: `${info.Ma_Tai_Lieu} · ${info.Trang_Muc_Nguon}`,
+          actions: [
+            { type: "drawer", label: `Xem mạch (${recs[0].Lop})`, cls: recs[0].Ma_Lop, mon },
+            { type: "sheet", label: "Mở Sheet 02", sheet: "02_ThoiLuong_MonHoc", ctx: mon },
+          ],
+        };
+      }
+    }
+
+    // 4. Grade overview or 5-grade totals
+    if (norm.includes("tong tiet") || norm.includes("5 lop") || norm.includes("bao nhieu tiet") || cls) {
+      if (cls && !mon) {
+        const m = getGradeMetrics(cls);
+        return {
+          html: `<p><strong>${CLASS_LABELS[cls]}</strong> có tổng thời lượng chuẩn bắt buộc là <strong>${fmtInt(m.mandatoryYear)} tiết/năm</strong> (<strong>${fmtDec(m.mandatoryWeek, 0)} tiết/tuần</strong>) gồm <strong>${m.mandatoryRows.length} môn bắt buộc</strong> và <strong>${m.strandTotal} mạch nội dung</strong> (chưa tính môn Tự chọn).</p>`,
+          citation: "TT32-TONGTHE Bảng tổng hợp kế hoạch GD cấp Tiểu học (Trang 8–9)",
+          actions: [{ type: "sheet", label: `Lọc Sheet 02 (${cls})`, sheet: "02_ThoiLuong_MonHoc", ctx: `TL-${cls}` }],
+        };
+      }
+      const perGrade = CLASSES.map((c) => {
+        const gm = getGradeMetrics(c);
+        return `${gm.cls}: ${fmtInt(gm.mandatoryYear)}t (${fmtDec(gm.mandatoryWeek, 0)}t/tuần)`;
+      }).join(" · ");
+      return {
+        html: `<p>Tổng thời lượng <strong>bắt buộc</strong> 5 năm Tiểu học đạt <strong>4.830 tiết</strong> (<strong>5.320 tiết</strong> nếu cộng cả 490 tiết Tự chọn): ${perGrade}.</p>`,
+        citation: "Sheet 02_ThoiLuong_MonHoc (Bảng SUMIFS N1:R8)",
+        actions: [{ type: "sheet", label: "Mở Sheet 02 (N1:R8)", sheet: "02_ThoiLuong_MonHoc", ctx: "" }],
+      };
+    }
+
+    // 5. General keyword match across Strands & Audits
+    const strandHits = DATA.strands.filter((s) =>
+      normalizeText(`${s.Ten_Mach_Noi_Dung} ${s.Mo_Ta_Tom_Tat}`).includes(norm)
+    );
+    if (strandHits.length) {
+      const top = strandHits.slice(0, 3);
+      const list = top
+        .map((s) => `<li><strong>${s.Ma_Lop} · ${escapeHtml(s.Ten_Mach_Noi_Dung)}</strong> (${escapeHtml(s.Ma_Tai_Lieu)})</li>`)
+        .join("");
+      return {
+        html: `<p>Tìm thấy <strong>${strandHits.length} mạch nội dung</strong> khớp với từ khóa "${escapeHtml(rawQuery)}":</p><ul>${list}</ul>`,
+        citation: `${top[0].Ma_Tai_Lieu} · ${top[0].Trang_Muc_Nguon}`,
+        actions: [{ type: "drawer", label: `Mở ${top[0].Ma_Lop} · ${top[0].Ma_Mon}`, cls: top[0].Ma_Lop, mon: top[0].Ma_Mon }],
+      };
+    }
+
+    // 6. Strict zero-hallucination fallback
+    return {
+      html: `<p>Tôi chưa tìm thấy thông tin khớp trong <strong>50 dòng thời lượng</strong>, <strong>216 mạch nội dung</strong> và <strong>20 văn bản PDF gốc</strong> của Đề tài 01.</p><p>Bạn thử hỏi kèm tên lớp và tên môn (ví dụ: <em>"Lớp 3 học bao nhiêu tiết Tin học?"</em>) hoặc bấm trực tiếp các câu gợi ý phía trên nhé.</p>`,
+      citation: "Nguyên tắc Liêm chính dữ liệu: chỉ trả lời thông tin đã kiểm chứng",
+      actions: [],
+    };
+  }
+
+  function appendQaMessage(role, htmlBody, citation = "", actions = []) {
+    if (!el.qaMessages) return;
+    const div = document.createElement("div");
+    div.className = `qa-msg ${role === "user" ? "qa-msg--user" : "qa-msg--bot"}`;
+
+    if (role === "user") {
+      div.textContent = htmlBody;
+    } else {
+      const actHtml = actions.length
+        ? `<div class="qa-actions">${actions
+            .map((a) => {
+              if (a.type === "drawer") {
+                return `<button type="button" class="row-chip-btn row-chip-ghost" data-qa-drawer="${escapeHtml(a.cls)}|${escapeHtml(a.mon)}">${escapeHtml(a.label)}</button>`;
+              }
+              return `<button type="button" class="row-chip-btn row-chip-ghost sheet-link" data-jump-sheet="${escapeHtml(a.sheet)}" data-jump-context="${escapeHtml(a.ctx || "")}">${escapeHtml(a.label)}</button>`;
+            })
+            .join("")}</div>`
+        : "";
+      div.innerHTML = `${htmlBody}${citation ? `<div class="qa-sources"><strong>Nguồn:</strong> ${escapeHtml(citation)}</div>` : ""}${actHtml}`;
+      div.querySelectorAll("[data-qa-drawer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [cls, mon] = btn.dataset.qaDrawer.split("|");
+          const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+          if (rec) openDrawer(rec, strandsByKey[`${cls}|${mon}`] || []);
+        });
+      });
+    }
+
+    el.qaMessages.appendChild(div);
+    el.qaMessages.scrollTop = el.qaMessages.scrollHeight;
+  }
+
+  function renderQaWelcome() {
+    if (!el.qaMessages) return;
+    el.qaMessages.innerHTML = "";
+    appendQaMessage(
+      "bot",
+      "<p>Xin chào! Mình là <strong>Trợ lý Tra cứu ngoại tuyến Đề tài 01</strong>. Bạn có thể bấm câu gợi ý hoặc đặt câu hỏi về số tiết, môn học, mạch nội dung và văn bản Thông tư.</p>",
+      "Dữ liệu chuẩn hóa từ De01_DuLieuChuanHoa_GDPT2018_TieuHoc.xlsx",
+      []
+    );
+  }
+
+  function toggleQaPanel(open) {
+    if (!el.qaPanel || !el.btnQaLauncher) return;
+    state.qaOpen = Boolean(open);
+    el.qaPanel.classList.toggle("hidden", !state.qaOpen);
+    el.btnQaLauncher.setAttribute("aria-expanded", state.qaOpen ? "true" : "false");
+    if (state.qaOpen && el.qaInput) {
+      el.qaInput.focus();
+    }
+  }
+
+  function submitQaQuery(queryText) {
+    const clean = String(queryText || "").trim();
+    if (!clean) return;
+    if (!state.qaOpen) toggleQaPanel(true);
+    appendQaMessage("user", clean);
+    const res = answerOfflineQuery(clean);
+    if (res) appendQaMessage("bot", res.html, res.citation, res.actions);
   }
 
   // ========================================================================
@@ -3273,8 +4050,27 @@
   window.addEventListener("resize", positionTourStep);
   window.addEventListener("scroll", positionTourStep, { passive: true });
 
+  // Floating Smart Q&A Events
+  if (el.btnQaLauncher) el.btnQaLauncher.addEventListener("click", () => toggleQaPanel(!state.qaOpen));
+  if (el.btnCloseQa) el.btnCloseQa.addEventListener("click", () => toggleQaPanel(false));
+  if (el.btnQaClear) el.btnQaClear.addEventListener("click", renderQaWelcome);
+  if (el.qaSuggestions) {
+    el.qaSuggestions.querySelectorAll("[data-qa-query]").forEach((btn) => {
+      btn.addEventListener("click", () => submitQaQuery(btn.dataset.qaQuery));
+    });
+  }
+  if (el.qaForm) {
+    el.qaForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = el.qaInput ? el.qaInput.value : "";
+      if (el.qaInput) el.qaInput.value = "";
+      submitQaQuery(q);
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      toggleQaPanel(false);
       closeTour(false);
       closeAuthorModal();
       closeDrawer();
@@ -3329,6 +4125,7 @@
   renderSourcesTable();
   renderTransparencyTab();
   renderExcelSheet();
+  renderQaWelcome();
 
   // Linkify static headings/labels mentioning Sheet 01..05 (e.g. Tab 3 titles)
   document.querySelectorAll("#tab-transparency .panel-title, #tab-transparency .kpi-label, #tab-sources .panel-title").forEach((node) => {
