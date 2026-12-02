@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ số GDPT 2018: Cấp Tiểu học (Lớp 1 đến 5)</title>
+  <meta name="description" content="Bảng điều khiển tương tác phân tích cấu trúc thời lượng, mạch nội dung và truy vết văn bản pháp quy Chương trình GDPT 2018 cấp Tiểu học." />
+  <link rel="icon" type="image/png" href="./assets/logo-ued-emblem.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("gdpt2018-theme");
+        var mode = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = mode;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img
+          class="brand-logo"
+          src="./assets/logo-ued-emblem.png"
+          alt="Logo Trường Đại học Sư phạm - Đại học Đà Nẵng"
+          width="34"
+          height="34"
+        />
+        <h1 class="brand-title">Bản đồ số GDPT 2018</h1>
+        <span class="brand-scope">Tiểu học, Lớp 1–5</span>
+        <button
+          type="button"
+          class="info-trigger"
+          aria-label="Thông tin pháp quy & phím tắt"
+          aria-expanded="false"
+          data-info-title="Hồ sơ pháp quy &amp; Vận hành"
+          data-info-body="Tổng hợp từ <code>TT 32/2018/TT-BGDĐT</code>, <code>VBHN 10/VBHN-BGDĐT</code>, <code>TT 34/2020/TT-BGDĐT</code> và <code>TT 17/2025/TT-BGDĐT</code>. Tách bảng Thời lượng &amp; Mạch nội dung chống cộng đúp.<span class='pop-muted'>Kiểm chứng: 50/50 dòng thời lượng (100%) · 206/216 mạch nội dung (95,4%). Phím tắt: <code>/</code> tìm kiếm · <code>0–5</code> chọn lớp · <code>D</code> đổi Sáng/Tối.</span>"
+        >
+          <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+        </button>
+      </div>
+
+      <nav class="nav-tabs" id="mainNavTabs" role="tablist" aria-label="Điều hướng chính">
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">Tổng quan</button>
+        <button class="tab-btn" data-tab="sources" role="tab" aria-selected="false">
+          Kho nguồn <span class="tab-count" id="tabSourceCount">20</span>
+        </button>
+        <button class="tab-btn" data-tab="transparency" role="tab" aria-selected="false">
+          Minh bạch AI <span class="tab-count" id="tabAuditCount">10</span>
+        </button>
+        <button class="tab-btn" data-tab="excel" role="tab" aria-selected="false">
+          Dữ liệu Excel <span class="tab-count" id="tabExcelCount">5</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="btnThemeToggle"
+          aria-label="Chuyển chế độ Sáng / Tối (phím D)"
+          title="Chuyển chế độ Sáng / Tối (D)"
+        >
+          <svg class="icon theme-icon-sun hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <!-- Minimal Filter Toolbar -->
+      <section class="filter-section" aria-label="Bộ lọc tương tác">
+        <div class="filter-toolbar">
+          <!-- Filter 1: Lớp học -->
+          <div class="segmented-control" id="classPills" role="group" aria-label="Chọn lớp học">
+            <span class="seg-indicator" id="segIndicator" aria-hidden="true"></span>
+            <button type="button" class="seg-btn active" data-class="ALL">Tất cả</button>
+            <button type="button" class="seg-btn" data-class="L1">L1</button>
+            <button type="button" class="seg-btn" data-class="L2">L2</button>
+            <button type="button" class="seg-btn" data-class="L3">L3</button>
+            <button type="button" class="seg-btn" data-class="L4">L4</button>
+            <button type="button" class="seg-btn" data-class="L5">L5</button>
+          </div>
+
+          <!-- Filter 2: Tính chất -->
+          <div class="dropdown" id="typeDropdown" data-dropdown="type">
+            <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dropdown-trigger-label">Tính chất</span>
+              <span class="dropdown-trigger-val" data-dropdown-value>Tất cả</span>
+              <svg class="dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" role="listbox" aria-label="Tính chất môn học"></div>
+          </div>
+
+          <!-- Filter 3: Nhóm môn -->
+          <div class="dropdown" id="groupDropdown" data-dropdown="group">
+            <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dropdown-trigger-label">Nhóm</span>
+              <span class="dropdown-trigger-val" data-dropdown-value>Tất cả</span>
+              <svg class="dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" role="listbox" aria-label="Nhóm môn học"></div>
+          </div>
+
+          <!-- Filter 4: Môn học -->
+          <div class="dropdown" id="subjectDropdown" data-dropdown="subject">
+            <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dropdown-trigger-label">Môn</span>
+              <span class="dropdown-trigger-val" data-dropdown-value>Tất cả</span>
+              <svg class="dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="dropdown-menu hidden" role="listbox" aria-label="Môn học"></div>
+          </div>
+
+          <!-- Filter 4b: Tìm nhanh mạch nội dung -->
+          <div class="search-box">
+            <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              id="filterKeyword"
+              class="control-input"
+              placeholder="Tìm mạch nội dung…"
+              autocomplete="off"
+              aria-label="Tìm kiếm mạch nội dung hoặc từ khóa"
+            />
+            <span class="search-kbd" id="searchKbd" aria-hidden="true">/</span>
+            <button type="button" id="btnClearKeyword" class="clear-x hidden" aria-label="Xóa từ khóa">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips (Visible only when filtered) -->
+        <div class="active-filters-bar hidden" id="activeFiltersBar"></div>
+      </section>
+
+      <!-- Unified KPI Strip (Formulas & Details inside ⓘ) -->
+      <section class="kpi-strip" aria-label="Chỉ số tổng hợp">
+        <article class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Tổng tiết / năm</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Công thức Tổng tiết / năm"
+              aria-expanded="false"
+              data-info-title="Tổng số tiết / năm"
+              data-info-body="Công thức: <code>SUM(So_Tiet_Nam)</code> trên tập dòng thời lượng đang lọc (không cộng đúp theo mạch nội dung).<span class='pop-muted'>Chuẩn bắt buộc: Lớp 1–2 = 875 tiết · Lớp 3 = 980 tiết · Lớp 4–5 = 1.050 tiết.</span>"
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="kpi-value" id="kpiTotalPeriods">—</div>
+          <div class="kpi-sub" id="kpiTotalPeriodsSub">—</div>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Trung bình / tuần</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Công thức Trung bình / tuần"
+              aria-expanded="false"
+              data-info-title="Thời lượng trung bình / tuần"
+              data-info-body="Công thức: <code>Tiết/năm ÷ (35 × Số lớp lọc)</code> theo quy định năm học 35 tuần thực học.<span class='pop-muted'>Nguồn: TT32-TONGTHE Mục IV.1.1 (Trang 7–8).</span>"
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="kpi-value" id="kpiWeeklyPeriods">—</div>
+          <div class="kpi-sub" id="kpiWeeklyPeriodsSub">—</div>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Số môn học</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Công thức Số môn học"
+              aria-expanded="false"
+              data-info-title="Số môn học &amp; Hoạt động giáo dục"
+              data-info-body="Công thức: <code>COUNT DISTINCT(Ma_Mon)</code> trong phạm vi lọc hiện tại (gồm 11 môn học và 1 Hoạt động giáo dục là Hoạt động trải nghiệm).<span class='pop-muted'>Phân tách riêng bảng Thời lượng (Sheet 02) và Mạch nội dung (Sheet 03).</span>"
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="kpi-value" id="kpiSubjectCount">—</div>
+          <div class="kpi-sub" id="kpiSubjectCountSub">—</div>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Tiếng Việt &amp; Toán</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Công thức Tỷ trọng Tiếng Việt và Toán"
+              aria-expanded="false"
+              data-info-title="Tỷ trọng Tiếng Việt &amp; Toán"
+              data-info-body="Công thức: <code>(Tiết Tiếng Việt + Tiết Toán) ÷ Tổng tiết lọc × 100%</code>.<span class='pop-muted'>Ở Lớp 1 bắt buộc, hai môn công cụ nền tảng này chiếm đúng 60,0% (525/875 tiết).</span>"
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="kpi-value" id="kpiCoreShare">—</div>
+          <div class="kpi-sub" id="kpiCoreShareSub">—</div>
+        </article>
+
+        <article class="kpi-cell">
+          <div class="kpi-head">
+            <span class="kpi-label">Độ kiểm chứng</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Công thức Độ tin cậy kiểm chứng"
+              aria-expanded="false"
+              data-info-title="Độ tin cậy kiểm chứng PDF gốc"
+              data-info-body="Công thức: <code>(Dòng Đã kiểm chứng ÷ Tổng dòng lọc) × 100%</code> tính trên cả Thời lượng và Mạch nội dung.<span class='pop-muted'>10 dòng Tiếng dân tộc thiểu số giữ nguyên trạng thái Chưa mẫu vì không tách chi tiết từng thứ tiếng.</span>"
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="kpi-value" id="kpiVerifiedRate">—</div>
+          <div class="kpi-sub" id="kpiVerifiedRateSub">—</div>
+        </article>
+      </section>
+
+      <!-- 1-Line Pedagogical Insight (Full analysis inside ⓘ) -->
+      <section class="insight-line" aria-label="Nhận định sư phạm">
+        <div class="insight-content">
+          <span class="insight-badge">Nhận định</span>
+          <span class="insight-text" id="dynamicInsightText">Đang tải...</span>
+        </div>
+        <button
+          type="button"
+          class="info-trigger"
+          id="insightInfoBtn"
+          aria-label="Xem phân tích sư phạm đầy đủ"
+          aria-expanded="false"
+          data-info-title="Phân tích sư phạm chi tiết"
+          data-info-body=""
+        >
+          <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+        </button>
+      </section>
+
+      <!-- 4 Interactive Charts -->
+      <section class="charts-grid" aria-label="Hệ thống biểu đồ">
+        <!-- Chart 1 -->
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Thời lượng theo Lớp &amp; Nhóm môn</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Hướng dẫn biểu đồ cột chồng"
+                aria-expanded="false"
+                data-info-title="Biểu đồ cột chồng (Lớp 1–5)"
+                data-info-body="Hiển thị bước nhảy tải học tập chuẩn bắt buộc <code>875 → 980 → 1.050</code> tiết/năm. Bấm trực tiếp vào cột hoặc nhãn lớp để lọc nhanh.<span class='pop-muted'>Viết tắt nhóm môn: <strong>KHTN</strong> (Khoa học tự nhiên), <strong>KHXH</strong> (Khoa học xã hội), <strong>GDTC</strong> (Giáo dục thể chất), <strong>HĐTN</strong> (Hoạt động trải nghiệm).</span>"
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="legend-inline" id="stackedLegend"></div>
+          </div>
+          <div class="chart-body" id="chartStackedBar"></div>
+        </article>
+
+        <!-- Chart 2 -->
+        <article class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Cơ cấu tỷ trọng theo Môn học</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Hướng dẫn biểu đồ tỷ trọng"
+                aria-expanded="false"
+                data-info-title="Cơ cấu tỷ trọng thời lượng"
+                data-info-body="Tỷ lệ phần trăm số tiết từng môn trong phạm vi đang chọn. Bấm vào lát cắt hoặc tên môn trong danh sách để lọc riêng môn đó."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="chart-body donut-layout" id="chartDonut"></div>
+        </article>
+
+        <!-- Chart 3 -->
+        <article class="panel panel-wide">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Ma trận lộ trình 12 Môn × 5 Lớp</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Hướng dẫn ma trận lộ trình"
+                aria-expanded="false"
+                data-info-title="Ma trận nhiệt Lộ trình Tiểu học"
+                data-info-body="Mỗi ô thể hiện số tiết/năm và số tiết/tuần. Nhãn <code>Tự chọn</code> đánh dấu môn không bắt buộc chung. Bấm bất kỳ ô nào để mở ngăn kéo chi tiết mạch nội dung &amp; trang PDF gốc."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="heatmap-scale" aria-label="Thang độ đậm số tiết">
+              <span>35 tiết</span>
+              <span class="scale-steps" aria-hidden="true">
+                <span class="scale-step scale-step-1"></span>
+                <span class="scale-step scale-step-2"></span>
+                <span class="scale-step scale-step-3"></span>
+                <span class="scale-step scale-step-4"></span>
+                <span class="scale-step scale-step-5"></span>
+                <span class="scale-step scale-step-6"></span>
+                <span class="scale-step scale-step-7"></span>
+              </span>
+              <span>420 tiết</span>
+            </div>
+          </div>
+          <div class="chart-body table-scroll" id="chartHeatmap"></div>
+        </article>
+
+        <!-- Chart 4 -->
+        <article class="panel panel-wide">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title" id="chart4Title">Phân hóa Mạch nội dung theo Môn</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Hướng dẫn biểu đồ xếp hạng"
+                aria-expanded="false"
+                data-info-title="Xếp hạng theo Mạch nội dung &amp; Số tiết"
+                data-info-body="Chuyển đổi giữa số dòng mạch nội dung (Sheet 03) và tổng số tiết/năm (Sheet 02). Bấm vào hàng để lọc riêng môn học."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="toggle-group" role="group" aria-label="Chế độ biểu đồ xếp hạng">
+              <button type="button" class="toggle-btn active" data-mode="strands">Số mạch nội dung</button>
+              <button type="button" class="toggle-btn" data-mode="periods">Tổng tiết</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartHorizontalBar"></div>
+        </article>
+      </section>
+
+      <!-- Drill-Down Traceability Table -->
+      <section class="panel" aria-label="Bảng truy vết dữ liệu nguồn">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Bảng truy vết nguồn</h2>
+            <span class="panel-meta" id="tableSummary">50 dòng</span>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Cấu trúc liên kết bảng truy vết"
+              aria-expanded="false"
+              data-info-title="Kiến trúc dữ liệu chống cộng đúp"
+              data-info-body="Liên kết 1-nhiều từ Sheet <code>02_ThoiLuong_MonHoc</code> sang Sheet <code>03_Mach_Noi_Dung</code>. Di chuột vào biểu tượng <code>i</code> ở từng dòng để đọc nguyên văn trang mục PDF gốc."
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-outline" id="btnToggleAllStrands">Mở rộng mạch nội dung</button>
+            <button type="button" class="btn btn-primary" id="btnExportCsv">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              Xuất CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="traceabilityTable">
+            <thead>
+              <tr>
+                <th>Mã dòng</th>
+                <th>Lớp</th>
+                <th>Môn học</th>
+                <th>Nhóm</th>
+                <th>Tính chất</th>
+                <th class="num">Tiết/năm</th>
+                <th class="num">Tiết/tuần</th>
+                <th>Mạch nội dung</th>
+                <th>Nguồn gốc</th>
+                <th>Kiểm chứng</th>
+              </tr>
+            </thead>
+            <tbody id="traceabilityBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: OFFICIAL SOURCES -->
+    <section id="tab-sources" class="tab-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Danh mục 20 Văn bản PDF Chính thức</h2>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Thông tin lưu trữ PDF gốc"
+              aria-expanded="false"
+              data-info-title="Sheet 01_DanhMucNguon"
+              data-info-body="Toàn bộ 20 tệp PDF chính thức đã lưu tại <code>01_DuLieu/VanBanGoc_PDF/</code>, bao gồm Thông tư 32/2018, VBHN 10, Thông tư 34/2020 và Thông tư 17/2025."
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="search-box search-compact">
+            <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input type="text" id="sourceSearch" class="control-input" placeholder="Tìm mã, tên văn bản…" aria-label="Tìm văn bản nguồn" />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã tài liệu</th>
+                <th>Tên văn bản</th>
+                <th>Số hiệu / Phiên bản</th>
+                <th class="num">Năm</th>
+                <th>Cấp quản lý</th>
+                <th>Đường dẫn</th>
+                <th>Phạm vi áp dụng</th>
+              </tr>
+            </thead>
+            <tbody id="sourcesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI TRANSPARENCY -->
+    <section id="tab-transparency" class="tab-panel">
+      <div class="tab-panel-stack">
+        <div class="kpi-strip transparency-strip">
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Sheet 02: Thời lượng</span>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Chi tiết kiểm chứng thời lượng"
+                aria-expanded="false"
+                data-info-title="Đối chiếu Bảng thời lượng"
+                data-info-body="Kiểm tra 100% số dòng với Bảng tổng hợp kế hoạch giáo dục cấp Tiểu học tại <code>TT32-TONGTHE</code> (Trang 8–9) và <code>VBHN10</code> (Trang 9)."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="kpi-value">50 / 50 (100%)</div>
+            <div class="kpi-sub">Chuẩn 875, 875, 980, 1.050, 1.050 tiết</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Sheet 03: Mạch nội dung</span>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Chi tiết kiểm chứng mạch nội dung"
+                aria-expanded="false"
+                data-info-title="Đối chiếu Mạch nội dung"
+                data-info-body="Đối chiếu 14 tệp PDF chương trình môn học và Phụ lục I Thông tư 17/2025. 10 dòng TDTTS giữ trạng thái <code>Chưa mẫu</code>."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="kpi-value">206 / 216 (95,4%)</div>
+            <div class="kpi-sub">Vượt ngưỡng tối thiểu 20% của đề</div>
+          </article>
+
+          <article class="kpi-cell">
+            <div class="kpi-head">
+              <span class="kpi-label">Hiệu đính bản nháp AI</span>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Chi tiết hiệu đính AI"
+                aria-expanded="false"
+                data-info-title="Minh bạch kiểm chứng AI"
+                data-info-body="Không coi đầu ra AI là chứng cứ độc lập. 8 trường hợp AI bịa mạch, cộng đúp hoặc thiếu chủ đề đã được sửa theo PDF gốc."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+            <div class="kpi-value">8 ca lỗi đã sửa</div>
+            <div class="kpi-sub">10 bản ghi tại Sheet 05_KiemChung_AI</div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Kiểm chứng Đầu ra AI (Sheet 05)</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Quy trình kiểm chứng thủ công"
+                aria-expanded="false"
+                data-info-title="Bắt lỗi &amp; Hiệu đính thủ công"
+                data-info-body="Ghi nhận nguyên trạng bản nháp AI so với văn bản PDF chính thức, phân loại lỗi và cách chỉnh sửa thủ công."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">STT</th>
+                  <th>Mã kiểm tra</th>
+                  <th>Sheet</th>
+                  <th>Bản nháp AI</th>
+                  <th>Văn bản PDF gốc</th>
+                  <th>Kết luận</th>
+                  <th>Loại lỗi</th>
+                  <th>Cách sửa</th>
+                </tr>
+              </thead>
+              <tbody id="auditsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Nhật ký Prompt (Sheet 04)</h2>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Phạm vi nhật ký prompt"
+                aria-expanded="false"
+                data-info-title="Minh bạch câu lệnh AI"
+                data-info-body="Lưu lại toàn bộ prompt trích xuất, đối chiếu và xây dựng sản phẩm số từ file Excel chuẩn hóa."
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">STT</th>
+                  <th>Ngày giờ</th>
+                  <th>Công cụ</th>
+                  <th>Mục đích</th>
+                  <th>Nội dung Prompt</th>
+                  <th>Đầu ra &amp; Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="promptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXCEL WORKBOOK VIEWER (5 SHEETS) -->
+    <section id="tab-excel" class="tab-panel">
+      <div class="panel excel-panel">
+        <div class="excel-head">
+          <div class="excel-title-group">
+            <button type="button" class="btn btn-outline hidden" id="btnExcelBack">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              Quay lại
+            </button>
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Bảng tính chuẩn hóa (5 Sheet)</h2>
+              <code class="excel-filename">De01_DuLieuChuanHoa_GDPT2018_TieuHoc.xlsx</code>
+              <button
+                type="button"
+                class="info-trigger"
+                aria-label="Thông tin cấu trúc 5 Sheet Excel"
+                aria-expanded="false"
+                data-info-title="Trình xem file Excel 5 Sheet"
+                data-info-body="Hiển thị nguyên bản 5 sheet từ <code>De01_DuLieuChuanHoa_GDPT2018_TieuHoc.xlsx</code> (dòng 1 là tiêu đề, dữ liệu bắt đầu từ dòng 2 đúng tọa độ công thức Excel).<span class='pop-muted'>Bấm bất kỳ liên kết gạch chân <strong>Sheet 1–5</strong> ở các tab khác để mở thẳng sheet tương ứng và đánh dấu dòng liên quan.</span>"
+              >
+                <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="excel-tools">
+            <div class="search-box search-compact">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="text"
+                id="excelSearch"
+                class="control-input"
+                placeholder="Tìm trong sheet hiện tại…"
+                aria-label="Tìm kiếm trong sheet Excel hiện tại"
+              />
+            </div>
+            <button type="button" class="btn btn-outline hidden" id="btnToggleFormula" aria-pressed="false">
+              Giá trị / Công thức
+            </button>
+            <button type="button" class="btn btn-outline" id="btnExportSheetCsv">Xuất CSV sheet</button>
+            <button type="button" class="btn btn-primary" id="btnDownloadXlsx">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              Tải file .xlsx
+            </button>
+          </div>
+        </div>
+
+        <div class="excel-sheet-tabs" id="excelSheetTabs" role="tablist" aria-label="Chọn Sheet Excel">
+          <button type="button" class="sheet-tab-btn active" data-sheet="01_DanhMucNguon" role="tab" aria-selected="true">
+            <span class="sheet-num">Sheet 01</span>
+            <span class="sheet-name">01_DanhMucNguon</span>
+            <span class="tab-count" id="sheetCount01">20</span>
+          </button>
+          <button type="button" class="sheet-tab-btn" data-sheet="02_ThoiLuong_MonHoc" role="tab" aria-selected="false">
+            <span class="sheet-num">Sheet 02</span>
+            <span class="sheet-name">02_ThoiLuong_MonHoc</span>
+            <span class="tab-count" id="sheetCount02">50</span>
+          </button>
+          <button type="button" class="sheet-tab-btn" data-sheet="03_Mach_Noi_Dung" role="tab" aria-selected="false">
+            <span class="sheet-num">Sheet 03</span>
+            <span class="sheet-name">03_Mach_Noi_Dung</span>
+            <span class="tab-count" id="sheetCount03">216</span>
+          </button>
+          <button type="button" class="sheet-tab-btn" data-sheet="04_NhatKy_Prompt" role="tab" aria-selected="false">
+            <span class="sheet-num">Sheet 04</span>
+            <span class="sheet-name">04_NhatKy_Prompt</span>
+            <span class="tab-count" id="sheetCount04">4</span>
+          </button>
+          <button type="button" class="sheet-tab-btn" data-sheet="05_KiemChung_AI" role="tab" aria-selected="false">
+            <span class="sheet-num">Sheet 05</span>
+            <span class="sheet-name">05_KiemChung_AI</span>
+            <span class="tab-count" id="sheetCount05">10</span>
+          </button>
+        </div>
+
+        <div class="excel-jump-banner hidden" id="excelJumpBanner">
+          <span id="excelJumpText"></span>
+          <button type="button" class="btn-link-reset" id="btnClearExcelJump">Bỏ đánh dấu</button>
+        </div>
+
+        <div id="excelSideSummary"></div>
+
+        <div class="excel-grid-wrap" id="excelGridWrap">
+          <table class="excel-table" id="excelTable">
+            <thead id="excelThead"></thead>
+            <tbody id="excelTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-main">
+        <div class="footer-school">
+          <div class="footer-brand">
+            <img
+              class="footer-logo"
+              src="./assets/logo-ued-text.png"
+              alt="Đại học Đà Nẵng - Trường Đại học Sư phạm"
+              height="34"
+            />
+          </div>
+          <div class="footer-faculty">Khoa Giáo dục Tiểu học - Mầm non</div>
+        </div>
+        <div class="footer-credits">
+          <div class="footer-group">
+            <span>Giảng viên hướng dẫn: <strong>ThS. Võ Thị Bích Thủy</strong></span>
+          </div>
+          <div class="footer-group">
+            <span>Sinh viên thực hiện: <strong>Dương Huỳnh Khánh Linh</strong></span>
+            <span>MSV: <code>3220223024</code></span>
+            <span>Lớp: <strong>23STC</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-tech">
+        <div class="footer-group">
+          <span>Đề 01: GDPT 2018 Tiểu học</span>
+          <span>Nguồn: <code>De01_DuLieuChuanHoa_GDPT2018_TieuHoc.xlsx</code></span>
+        </div>
+        <div class="footer-group">
+          <span>Phím tắt: <code>/</code> tìm kiếm, <code>0–5</code> lớp, <code>D</code> giao diện</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Right Slide-Over Detail Drawer -->
+  <div id="detailDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="drawer-panel" id="drawerPanel">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerTitle">Chi tiết môn học</h3>
+          <div class="drawer-meta-tag" id="drawerBadge">Lớp 1, Bắt buộc</div>
+        </div>
+        <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Đóng ngăn kéo chi tiết">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Shared Info Popover (ⓘ) -->
+  <div id="infoPopover" class="info-popover hidden" role="tooltip">
+    <div class="info-popover-title" id="infoPopoverTitle"></div>
+    <div class="info-popover-body" id="infoPopoverBody"></div>
+  </div>
+
+  <!-- Shared Floating Chart Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
