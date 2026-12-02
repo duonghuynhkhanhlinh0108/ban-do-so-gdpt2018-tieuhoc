@@ -137,6 +137,7 @@
     plannerSubject: "TOAN",
     plannerAlloc: {},
     qaOpen: false,
+    autoTourPending: false,
     tourIndex: -1,
     expandedRows: new Set(),
     allExpanded: false,
@@ -2397,11 +2398,12 @@
   // ========================================================================
   // 3D Flippable Student & Supervisor ID Card Modal
   // ========================================================================
-  function openAuthorModal() {
+  function openAuthorModal(fromBoot = false) {
     if (!el.authorModal) return;
     hideTooltip();
     closeInfoPopover(true);
     closeDrawer();
+    if (fromBoot === true) state.autoTourPending = true;
     if (el.idCardFlipper) el.idCardFlipper.classList.remove("is-flipped");
     if (el.idCardTilt) el.idCardTilt.style.transform = "";
     el.authorModal.classList.remove("hidden");
@@ -2412,10 +2414,16 @@
     if (el.btnCloseAuthorModal) el.btnCloseAuthorModal.focus();
   }
 
-  function closeAuthorModal() {
+  function closeAuthorModal(skipAutoTour = false) {
     if (!el.authorModal || el.authorModal.classList.contains("hidden")) return;
+    const shouldStartTour = state.autoTourPending && skipAutoTour !== true;
+    state.autoTourPending = false;
     if (el.idCardTilt) el.idCardTilt.style.transform = "";
     el.authorModal.classList.add("hidden");
+    if (shouldStartTour) {
+      setTimeout(() => startTour(), 220);
+      return;
+    }
     if (el.btnAuthorCard) el.btnAuthorCard.focus();
   }
 
@@ -3972,11 +3980,11 @@
   }
 
   // 3D Flippable Student ID Card Modal Controls
-  if (el.btnAuthorCard) el.btnAuthorCard.addEventListener("click", openAuthorModal);
-  if (el.btnCloseAuthorModal) el.btnCloseAuthorModal.addEventListener("click", closeAuthorModal);
+  if (el.btnAuthorCard) el.btnAuthorCard.addEventListener("click", () => openAuthorModal(false));
+  if (el.btnCloseAuthorModal) el.btnCloseAuthorModal.addEventListener("click", () => closeAuthorModal(false));
   if (el.authorModal) {
     el.authorModal.addEventListener("click", (e) => {
-      if (e.target === el.authorModal) closeAuthorModal();
+      if (e.target === el.authorModal) closeAuthorModal(false);
     });
   }
   if (el.btnFlipToBack && el.idCardFlipper) {
@@ -3993,13 +4001,13 @@
   }
   if (el.btnAuthorGoTransparency) {
     el.btnAuthorGoTransparency.addEventListener("click", () => {
-      closeAuthorModal();
+      closeAuthorModal(true);
       switchTab("transparency");
     });
   }
   if (el.btnAuthorGoExcel) {
     el.btnAuthorGoExcel.addEventListener("click", () => {
-      closeAuthorModal();
+      closeAuthorModal(true);
       switchTab("excel");
     });
   }
@@ -4070,9 +4078,12 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (el.authorModal && !el.authorModal.classList.contains("hidden")) {
+        closeAuthorModal(false);
+        return;
+      }
       toggleQaPanel(false);
       closeTour(false);
-      closeAuthorModal();
       closeDrawer();
       closeAllDropdowns(null);
       closeInfoPopover(true);
@@ -4135,5 +4146,6 @@
   requestAnimationFrame(() => {
     syncIndicator(el.navTabs, el.navIndicator, ".tab-btn.active", false);
     syncIndicator(el.classPillsWrap, el.segIndicator, ".seg-btn.active", false);
+    setTimeout(() => openAuthorModal(true), 220);
   });
 })();
