@@ -60,6 +60,33 @@
       <div class="topbar-actions">
         <button
           type="button"
+          class="btn btn-outline tour-btn"
+          id="btnStartTour"
+          aria-label="Tham quan hướng dẫn 4 bước"
+          title="Tham quan nhanh các tính năng chính"
+        >
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="10 10 16 8 14 14 8 16 10 10" />
+          </svg>
+          <span>Tham quan</span>
+        </button>
+
+        <button
+          type="button"
+          class="author-pill"
+          id="btnAuthorCard"
+          aria-label="Mở thẻ hồ sơ sinh viên thực hiện và giảng viên hướng dẫn"
+          title="Hồ sơ sinh viên thực hiện"
+        >
+          <span class="author-mini-avatar" id="topbarAuthorAvatar">
+            <img src="./assets/anh_ca_nhan.jpg" alt="Dương Huỳnh Khánh Linh" width="28" height="28" />
+          </span>
+          <span class="author-pill-label">Tác giả</span>
+        </button>
+
+        <button
+          type="button"
           class="theme-toggle"
           id="btnThemeToggle"
           aria-label="Chuyển chế độ Sáng / Tối (phím D)"
@@ -80,6 +107,79 @@
   <main class="container">
     <!-- TAB 1: DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel active">
+      <!-- Collapsible Hero Welcome Banner -->
+      <section class="hero-banner" id="heroBanner" aria-label="Giới thiệu Đề tài 01">
+        <div class="hero-body" id="heroBody">
+          <div class="hero-main">
+            <div class="hero-eyebrow">
+              <span class="hero-tag">Đề tài 01</span>
+              <span>Chương trình GDPT 2018</span>
+              <span>Cấp Tiểu học (Lớp 1–5)</span>
+            </div>
+            <h2 class="hero-title">Bản đồ số Thời lượng &amp; Mạch nội dung Lớp 1–5</h2>
+            <p class="hero-subtitle">
+              Hệ thống hóa kế hoạch dạy học và mạch nội dung từ Thông tư 32/2018/TT-BGDĐT, VBHN 10/VBHN-BGDĐT, TT 34/2020 và TT 17/2025. Dữ liệu tách lớp chống cộng đúp, đối chiếu chéo 100% với tệp Excel gốc.
+            </p>
+            <div class="hero-pills">
+              <span class="hero-stat-pill"><strong>50 / 50</strong> dòng thời lượng (100%)</span>
+              <span class="hero-stat-pill"><strong>206 / 216</strong> mạch nội dung (95,4%)</span>
+              <button type="button" class="hero-cert-pill" id="btnCertHero" title="Bấm xem xác nhận đối chiếu 20 PDF gốc">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2 15.09 5.26 19.5 5.26 19.5 9.67 22 12 19.5 14.33 19.5 18.74 15.09 18.74 12 22 8.91 18.74 4.5 18.74 4.5 14.33 2 12 4.5 9.67 4.5 5.26 8.91 5.26 12 2z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                Đối chiếu 20 PDF gốc
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-side">
+            <div class="hero-credit-chip">
+              <img
+                src="./assets/logo-ued-emblem.png"
+                alt="Logo Trường ĐHSP Đà Nẵng"
+                width="36"
+                height="36"
+                class="hero-school-emblem"
+              />
+              <div class="hero-credit-text">
+                <div class="hero-credit-student">SV: <strong>Dương Huỳnh Khánh Linh</strong> (23STC)</div>
+                <div class="hero-credit-gvhd">GVHD: <strong>ThS. Võ Thị Bích Thủy</strong></div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="hero-btn hero-btn-solid" id="btnHeroAuthor">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <circle cx="9" cy="10" r="2.2" />
+                  <path d="M6.5 16a3 3 0 0 1 5 0M14 9h4M14 13h4" />
+                </svg>
+                Hồ sơ sinh viên
+              </button>
+              <button type="button" class="hero-btn hero-btn-ghost" id="btnHeroTour">
+                Tham quan nhanh
+              </button>
+              <button type="button" class="hero-btn hero-btn-ghost" id="btnToggleHero" aria-expanded="true" aria-controls="heroBody">
+                Thu gọn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-collapsed-bar hidden" id="heroCollapsedBar">
+          <div class="hero-collapsed-left">
+            <span class="hero-tag">Đề tài 01</span>
+            <strong class="hero-collapsed-title">Bản đồ số GDPT 2018 Tiểu học</strong>
+            <span class="hero-collapsed-meta">Dương Huỳnh Khánh Linh · 23STC · GVHD: ThS. Võ Thị Bích Thủy</span>
+          </div>
+          <div class="hero-collapsed-actions">
+            <button type="button" class="btn btn-outline hero-mini-btn" id="btnExpandHero" aria-expanded="false" aria-controls="heroBody">
+              Mở bìa giới thiệu
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- Minimal Filter Toolbar -->
       <section class="filter-section" aria-label="Bộ lọc tương tác">
         <div class="filter-toolbar">
@@ -269,6 +369,34 @@
         </button>
       </section>
 
+      <!-- Interactive Explore Panel (Journey / Compare / Sample Timetable) -->
+      <section class="panel explore-panel" id="explorePanel" aria-label="Khám phá chương trình Tiểu học">
+        <div class="panel-head explore-head">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Khám phá Chương trình Tiểu học</h2>
+            <button
+              type="button"
+              class="info-trigger"
+              aria-label="Hướng dẫn khu vực khám phá tương tác"
+              aria-expanded="false"
+              data-info-title="3 góc nhìn tương tác GDPT 2018"
+              data-info-body="<strong>Lộ trình 5 năm:</strong> theo dõi bước nhảy thời lượng và môn học mới từ Lớp 1 đến Lớp 5.<br><strong>So sánh 2 lớp:</strong> đặt 2 khối lớp cạnh nhau để thấy rõ chênh lệch tiết và mạch nội dung.<br><strong>Thời khóa biểu mẫu:</strong> mô phỏng lịch học 1 tuần khớp đúng 25, 28 hoặc 30 tiết bắt buộc/tuần."
+            >
+              <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
+            </button>
+          </div>
+          <div class="toggle-group explore-tabs" id="exploreTabs" role="tablist" aria-label="Chế độ khám phá">
+            <button type="button" class="toggle-btn active" data-explore="journey" role="tab" aria-selected="true">Lộ trình 5 năm</button>
+            <button type="button" class="toggle-btn" data-explore="compare" role="tab" aria-selected="false">So sánh 2 lớp</button>
+            <button type="button" class="toggle-btn" data-explore="schedule" role="tab" aria-selected="false">Thời khóa biểu mẫu</button>
+          </div>
+        </div>
+
+        <div id="exploreJourney" class="explore-view"></div>
+        <div id="exploreCompare" class="explore-view hidden"></div>
+        <div id="exploreSchedule" class="explore-view hidden"></div>
+      </section>
+
       <!-- 4 Interactive Charts -->
       <section class="charts-grid" aria-label="Hệ thống biểu đồ">
         <!-- Chart 1 -->
@@ -370,8 +498,8 @@
         </article>
       </section>
 
-      <!-- Drill-Down Traceability Table -->
-      <section class="panel" aria-label="Bảng truy vết dữ liệu nguồn">
+      <!-- Drill-Down Traceability Table & Color Cards -->
+      <section class="panel" id="traceabilityPanel" aria-label="Bảng truy vết dữ liệu nguồn">
         <div class="panel-head">
           <div class="panel-title-wrap">
             <h2 class="panel-title">Bảng truy vết nguồn</h2>
@@ -382,13 +510,17 @@
               aria-label="Cấu trúc liên kết bảng truy vết"
               aria-expanded="false"
               data-info-title="Kiến trúc dữ liệu chống cộng đúp"
-              data-info-body="Liên kết 1-nhiều từ Sheet <code>02_ThoiLuong_MonHoc</code> sang Sheet <code>03_Mach_Noi_Dung</code>. Di chuột vào biểu tượng <code>i</code> ở từng dòng để đọc nguyên văn trang mục PDF gốc."
+              data-info-body="Liên kết 1-nhiều từ Sheet <code>02_ThoiLuong_MonHoc</code> sang Sheet <code>03_Mach_Noi_Dung</code>. Chuyển đổi linh hoạt giữa Dạng thẻ màu trực quan và Dạng bảng truy vết chi tiết."
             >
               <svg class="info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4.2" r="1.25" /><path d="M6.3 6.8h2.5v4.4h1v1.2H6.2v-1.2h1V8h-.9V6.8z" /></svg>
             </button>
           </div>
           <div class="panel-actions">
-            <button type="button" class="btn btn-outline" id="btnToggleAllStrands">Mở rộng mạch nội dung</button>
+            <div class="toggle-group" id="traceViewToggle" role="group" aria-label="Chế độ hiển thị môn học">
+              <button type="button" class="toggle-btn active" data-trace-view="cards">Dạng thẻ màu</button>
+              <button type="button" class="toggle-btn" data-trace-view="table">Dạng bảng</button>
+            </div>
+            <button type="button" class="btn btn-outline hidden" id="btnToggleAllStrands">Mở rộng mạch nội dung</button>
             <button type="button" class="btn btn-primary" id="btnExportCsv">
               <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
@@ -397,7 +529,8 @@
             </button>
           </div>
         </div>
-        <div class="table-scroll">
+        <div class="subject-cards-grid" id="traceabilityCardsWrap"></div>
+        <div class="table-scroll hidden" id="traceabilityTableWrap">
           <table class="data-table" id="traceabilityTable">
             <thead>
               <tr>
@@ -754,6 +887,181 @@
 
   <!-- Shared Floating Chart Tooltip -->
   <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <!-- 3D Flippable Student & Supervisor ID Card Modal -->
+  <div id="authorModal" class="author-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authorCardTitle">
+    <div class="id-card-shell">
+      <button type="button" class="id-modal-close" id="btnCloseAuthorModal" aria-label="Đóng thẻ hồ sơ sinh viên">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="id-card-scene" id="idCardScene">
+        <div class="id-card-tilt" id="idCardTilt">
+          <div class="id-card-flipper" id="idCardFlipper">
+            <!-- FRONT FACE -->
+            <div class="id-card-face id-card-face--front">
+              <div class="id-card-glare" id="idCardGlare" aria-hidden="true"></div>
+              <div class="id-card-banner">
+                <div class="id-banner-left">
+                  <img
+                    src="./assets/logo-ued-emblem.png"
+                    alt="Logo Trường ĐHSP Đà Nẵng"
+                    width="30"
+                    height="30"
+                    class="id-banner-logo"
+                  />
+                  <span>TRƯỜNG ĐẠI HỌC SƯ PHẠM · ĐHĐN</span>
+                </div>
+                <span class="id-banner-badge">HỒ SƠ TÁC GIẢ</span>
+              </div>
+
+              <div class="id-card-content">
+                <div class="id-portrait-col">
+                  <div class="id-avatar-frame" id="authorAvatarPreview">
+                    <img src="./assets/anh_ca_nhan.jpg" alt="Ảnh chân dung sinh viên Dương Huỳnh Khánh Linh" width="136" height="164" />
+                  </div>
+                </div>
+
+                <div class="id-info-col">
+                  <div class="id-kicker">NGƯỜI THỰC HIỆN DỰ ÁN</div>
+                  <h3 class="id-student-name" id="authorCardTitle">Dương Huỳnh Khánh Linh</h3>
+
+                  <div class="id-field-grid">
+                    <div class="id-field-box">
+                      <span class="id-field-label">MÃ SINH VIÊN</span>
+                      <strong class="id-field-val id-mono">3220223024</strong>
+                    </div>
+                    <div class="id-field-box">
+                      <span class="id-field-label">LỚP</span>
+                      <strong class="id-field-val">23STC</strong>
+                    </div>
+                    <div class="id-field-box id-field-wide">
+                      <span class="id-field-label">KHOA</span>
+                      <strong class="id-field-val">Giáo dục Tiểu học - Mầm non</strong>
+                    </div>
+                    <div class="id-field-box id-field-wide">
+                      <span class="id-field-label">TRƯỜNG</span>
+                      <strong class="id-field-val">Trường Đại học Sư phạm - Đại học Đà Nẵng</strong>
+                    </div>
+                    <div class="id-gvhd-card id-field-wide">
+                      <svg class="icon icon-sm id-gvhd-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="5" />
+                        <path d="M9 13v8l3-2 3 2v-8" />
+                      </svg>
+                      <div>
+                        <span class="id-field-label">GIẢNG VIÊN HƯỚNG DẪN</span>
+                        <strong class="id-gvhd-name">ThS. Võ Thị Bích Thủy</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="id-card-footer">
+                <span class="id-foot-note">Đề tài 01 · Bản đồ số GDPT 2018 Tiểu học</span>
+                <button type="button" class="btn btn-outline id-flip-btn" id="btnFlipToBack">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+                  </svg>
+                  Lật mặt sau
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="id-card-face id-card-face--back">
+              <div class="id-card-banner id-card-banner--back">
+                <div class="id-banner-left">
+                  <img
+                    src="./assets/logo-ued-emblem.png"
+                    alt="Logo Trường ĐHSP Đà Nẵng"
+                    width="30"
+                    height="30"
+                    class="id-banner-logo"
+                  />
+                  <span>CHỨNG NHẬN ĐỀ TÀI &amp; LIÊM CHÍNH AI</span>
+                </div>
+                <span class="id-banner-badge">ĐỀ TÀI 01</span>
+              </div>
+
+              <div class="id-back-body">
+                <div class="id-back-stats">
+                  <div class="id-back-stat">
+                    <span class="id-field-label">Văn bản pháp quy</span>
+                    <strong>20 PDF gốc</strong>
+                  </div>
+                  <div class="id-back-stat">
+                    <span class="id-field-label">Dữ liệu chuẩn hóa</span>
+                    <strong>5 Sheet Excel</strong>
+                  </div>
+                  <div class="id-back-stat">
+                    <span class="id-field-label">Thời lượng (Sheet 02)</span>
+                    <strong>50 / 50 (100%)</strong>
+                  </div>
+                  <div class="id-back-stat">
+                    <span class="id-field-label">Mạch nội dung (Sheet 03)</span>
+                    <strong>206 / 216 (95,4%)</strong>
+                  </div>
+                </div>
+
+                <p class="id-back-desc">
+                  Cơ sở dữ liệu đối chiếu trực tiếp từ <strong>TT 32/2018/TT-BGDĐT</strong>, <strong>VBHN 10/VBHN-BGDĐT</strong>, <strong>TT 34/2020/TT-BGDĐT</strong> và <strong>TT 17/2025/TT-BGDĐT</strong>. Toàn bộ prompt và 8 ca hiệu đính bản nháp AI được lưu vết minh bạch trong hệ thống.
+                </p>
+
+                <div class="id-back-actions">
+                  <button type="button" class="btn btn-primary" id="btnCertCard">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2 15.09 5.26 19.5 5.26 19.5 9.67 22 12 19.5 14.33 19.5 18.74 15.09 18.74 12 22 8.91 18.74 4.5 18.74 4.5 14.33 2 12 4.5 9.67 4.5 5.26 8.91 5.26 12 2z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    Xem tem kiểm chứng
+                  </button>
+                  <button type="button" class="btn btn-outline" id="btnAuthorGoTransparency">Mở Minh bạch AI</button>
+                  <button type="button" class="btn btn-outline" id="btnAuthorGoExcel">Mở Dữ liệu Excel</button>
+                </div>
+              </div>
+
+              <div class="id-card-footer">
+                <span class="id-foot-note">Khoa Giáo dục Tiểu học - Mầm non · ĐHSP Đà Nẵng</span>
+                <button type="button" class="btn btn-outline id-flip-btn" id="btnFlipToFront">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5" />
+                  </svg>
+                  Lật lại mặt trước
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guided 4-Step Tour Overlay -->
+  <div id="tourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="tourSpotlight" class="tour-spotlight" aria-hidden="true"></div>
+    <div id="tourPopover" class="tour-popover">
+      <div class="tour-head">
+        <span class="tour-step-badge" id="tourStepBadge">Bước 1 / 4</span>
+        <button type="button" class="tour-close" id="btnTourClose" aria-label="Đóng hướng dẫn">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <h3 class="tour-title" id="tourTitle">Chọn lớp &amp; lọc môn học</h3>
+      <p class="tour-body" id="tourBody"></p>
+      <div class="tour-footer">
+        <button type="button" class="btn btn-outline" id="btnTourPrev">Trước</button>
+        <button type="button" class="btn btn-primary" id="btnTourNext">Tiếp theo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="./vendor/gsap.min.js"></script>
   <script src="./data.js"></script>

@@ -66,6 +66,38 @@
     TDTTS: "var(--subj-tdtts)",
   };
 
+  const GROUP_STYLE_CLASS = {
+    "Ngôn ngữ": "grp-lang",
+    "Toán - KHTN - Công nghệ": "grp-stem",
+    "KHXH - Đạo đức": "grp-soc",
+    "Nghệ thuật - GDTC - HĐTN": "grp-art",
+  };
+
+  const SUBJECT_ICONS = {
+    TV: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>',
+    TOAN: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" /></svg>',
+    NN1: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18" /></svg>',
+    TDTTS: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>',
+    DAO_DUC: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9-9.5C1.5 7.5 4.5 4 8.2 4A5 5 0 0 1 12 6a5 5 0 0 1 3.8-2C19.5 4 22.5 7.5 21 11.5 19 16.65 12 21 12 21z" /></svg>',
+    TNXH: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg>',
+    LSDL: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><path d="M9 3v15M15 6v15" /></svg>',
+    KHOA_HOC: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /><path d="M7.5 14h9" /></svg>',
+    TIN_CN: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>',
+    GDTC: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4v4l3 2 3-2M7 14l4-3 3 3-2 6M4 17l3-3" /><circle cx="13" cy="3" r="1.5" /></svg>',
+    NGHE_THUAT: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>',
+    HDTN: '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>',
+  };
+
+  function getGroupClass(nhom) {
+    return GROUP_STYLE_CLASS[nhom] || "grp-stem";
+  }
+
+  function renderSubjectBadge(maMon, nhom) {
+    const svg = SUBJECT_ICONS[maMon] || SUBJECT_ICONS.TV;
+    const cls = getGroupClass(nhom);
+    return `<span class="subj-icon-badge ${cls}">${svg}</span>`;
+  }
+
   // Index strands by "Ma_Lop|Ma_Mon"
   const strandsByKey = {};
   DATA.strands.forEach((s) => {
@@ -94,6 +126,13 @@
     selectedSubject: "ALL",
     keyword: "",
     chart4Mode: "strands", // 'strands' | 'periods'
+    traceView: "cards", // 'cards' | 'table'
+    exploreMode: "journey", // 'journey' | 'compare' | 'schedule'
+    journeyClass: "L1",
+    compareA: "L1",
+    compareB: "L4",
+    scheduleClass: "L1",
+    tourIndex: -1,
     expandedRows: new Set(),
     allExpanded: false,
     activeTab: "dashboard",
@@ -152,6 +191,24 @@
     sunIcon: document.querySelector(".theme-icon-sun"),
     moonIcon: document.querySelector(".theme-icon-moon"),
 
+    btnStartTour: document.getElementById("btnStartTour"),
+    btnAuthorCard: document.getElementById("btnAuthorCard"),
+    topbarAuthorAvatar: document.getElementById("topbarAuthorAvatar"),
+
+    heroBody: document.getElementById("heroBody"),
+    heroCollapsedBar: document.getElementById("heroCollapsedBar"),
+    btnToggleHero: document.getElementById("btnToggleHero"),
+    btnExpandHero: document.getElementById("btnExpandHero"),
+    btnHeroAuthor: document.getElementById("btnHeroAuthor"),
+    btnHeroTour: document.getElementById("btnHeroTour"),
+    btnCertHero: document.getElementById("btnCertHero"),
+
+    explorePanel: document.getElementById("explorePanel"),
+    exploreTabBtns: document.querySelectorAll("#exploreTabs .toggle-btn"),
+    exploreJourney: document.getElementById("exploreJourney"),
+    exploreCompare: document.getElementById("exploreCompare"),
+    exploreSchedule: document.getElementById("exploreSchedule"),
+
     kpiTotalPeriods: document.getElementById("kpiTotalPeriods"),
     kpiTotalPeriodsSub: document.getElementById("kpiTotalPeriodsSub"),
     kpiWeeklyPeriods: document.getElementById("kpiWeeklyPeriods"),
@@ -172,12 +229,39 @@
     chartHeatmap: document.getElementById("chartHeatmap"),
     chartHorizontalBar: document.getElementById("chartHorizontalBar"),
     chart4Title: document.getElementById("chart4Title"),
-    chart4Toggles: document.querySelectorAll(".toggle-btn"),
+    chart4Toggles: document.querySelectorAll('[aria-label="Chế độ biểu đồ xếp hạng"] .toggle-btn'),
 
+    traceabilityPanel: document.getElementById("traceabilityPanel"),
+    traceViewBtns: document.querySelectorAll("#traceViewToggle .toggle-btn"),
+    traceabilityCardsWrap: document.getElementById("traceabilityCardsWrap"),
+    traceabilityTableWrap: document.getElementById("traceabilityTableWrap"),
     tableSummary: document.getElementById("tableSummary"),
     traceabilityBody: document.getElementById("traceabilityBody"),
     btnToggleAllStrands: document.getElementById("btnToggleAllStrands"),
     btnExportCsv: document.getElementById("btnExportCsv"),
+
+    authorModal: document.getElementById("authorModal"),
+    btnCloseAuthorModal: document.getElementById("btnCloseAuthorModal"),
+    idCardScene: document.getElementById("idCardScene"),
+    idCardTilt: document.getElementById("idCardTilt"),
+    idCardFlipper: document.getElementById("idCardFlipper"),
+    idCardGlare: document.getElementById("idCardGlare"),
+    btnFlipToBack: document.getElementById("btnFlipToBack"),
+    btnFlipToFront: document.getElementById("btnFlipToFront"),
+    btnCertCard: document.getElementById("btnCertCard"),
+    btnAuthorGoTransparency: document.getElementById("btnAuthorGoTransparency"),
+    btnAuthorGoExcel: document.getElementById("btnAuthorGoExcel"),
+
+    tourOverlay: document.getElementById("tourOverlay"),
+    tourSpotlight: document.getElementById("tourSpotlight"),
+    tourPopover: document.getElementById("tourPopover"),
+    tourStepBadge: document.getElementById("tourStepBadge"),
+    tourTitle: document.getElementById("tourTitle"),
+    tourBody: document.getElementById("tourBody"),
+    btnTourPrev: document.getElementById("btnTourPrev"),
+    btnTourNext: document.getElementById("btnTourNext"),
+    btnTourClose: document.getElementById("btnTourClose"),
+    toastContainer: document.getElementById("toastContainer"),
 
     sourceSearch: document.getElementById("sourceSearch"),
     sourcesBody: document.getElementById("sourcesBody"),
@@ -1422,18 +1506,92 @@
   }
 
   // ========================================================================
-  // Drill-Down Traceability Table (Clean Source + ⓘ Full Trace)
+  // Drill-Down Traceability Table & Subject Color Cards
   // ========================================================================
   function renderTraceabilityTable(rows) {
     el.tableSummary.textContent = `${rows.length} dòng`;
+    const isCardView = state.traceView === "cards";
+
+    if (el.traceabilityCardsWrap) el.traceabilityCardsWrap.classList.toggle("hidden", !isCardView);
+    if (el.traceabilityTableWrap) el.traceabilityTableWrap.classList.toggle("hidden", isCardView);
+    if (el.btnToggleAllStrands) el.btnToggleAllStrands.classList.toggle("hidden", isCardView);
+    if (el.traceViewBtns) {
+      el.traceViewBtns.forEach((b) => b.classList.toggle("active", b.dataset.traceView === state.traceView));
+    }
 
     if (!rows.length) {
+      if (el.traceabilityCardsWrap) {
+        el.traceabilityCardsWrap.innerHTML =
+          '<div class="empty-state" style="grid-column:1/-1;">Không tìm thấy môn học nào phù hợp với bộ lọc hiện tại.</div>';
+      }
       el.traceabilityBody.innerHTML =
         '<tr><td colspan="10" class="empty-state">Không tìm thấy dòng dữ liệu nào phù hợp với bộ lọc hiện tại.</td></tr>';
       return;
     }
 
     const kw = normalizeText(state.keyword.trim());
+    const classTotals = {};
+    DATA.timetable.forEach((t) => {
+      if (t.Tinh_Chat === "Bắt buộc") {
+        classTotals[t.Ma_Lop] = (classTotals[t.Ma_Lop] || 0) + Number(t.So_Tiet_Nam || 0);
+      }
+    });
+
+    if (el.traceabilityCardsWrap) {
+      el.traceabilityCardsWrap.innerHTML = rows
+        .map((r) => {
+          const key = `${r.Ma_Lop}|${r.Ma_Mon}`;
+          const rowStrands = strandsByKey[key] || [];
+          const grpCls = getGroupClass(r.Nhom_Mon);
+          const colorVar = SUBJECT_COLOR_VARS[r.Ma_Mon] || "var(--accent-fill)";
+          const typeTag = r.Tinh_Chat === "Bắt buộc" ? "tag-bb" : "tag-tc";
+          const kcTag = r.Kiem_Chung === "Đã kiểm chứng" ? "tag-ok" : "tag-pending";
+          const denom = classTotals[r.Ma_Lop] || 1050;
+          const pct = Math.min(100, Math.max(4, Math.round((Number(r.So_Tiet_Nam || 0) / denom) * 100)));
+
+          return `
+            <article class="subject-card" style="--card-accent:${colorVar};">
+              <div class="subject-card-head">
+                <div class="subject-card-title-row">
+                  ${renderSubjectBadge(r.Ma_Mon, r.Nhom_Mon)}
+                  <div>
+                    <h3 class="subject-card-name">${escapeHtml(r.Ten_Mon_Hoc)}</h3>
+                    <div class="subject-card-sub">${escapeHtml(r.Lop)} · <code>${escapeHtml(r.Ma_Mon)}</code></div>
+                  </div>
+                </div>
+                <span class="tag ${typeTag}">${escapeHtml(r.Tinh_Chat)}</span>
+              </div>
+
+              <div class="subject-card-metrics">
+                <div class="subject-card-periods">${fmtDec(r.So_Tiet_Tuan, 1)} <small>tiết/tuần</small></div>
+                <div class="subject-card-yearly"><strong>${fmtInt(r.So_Tiet_Nam)}</strong> tiết/năm (${pct}%)</div>
+              </div>
+
+              <div class="card-share-bar" aria-hidden="true">
+                <div class="card-share-fill" style="width:${pct}%;background:${colorVar};"></div>
+              </div>
+
+              <div class="subject-card-foot">
+                <span class="group-pill ${grpCls}">${escapeHtml(r.Nhom_Mon)}</span>
+                <span class="tag ${kcTag}">${escapeHtml(r.Kiem_Chung)}</span>
+                <button type="button" class="row-chip-btn row-chip-ghost" data-card-drawer="${escapeHtml(key)}">
+                  ${rowStrands.length} mạch · Chi tiết
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      el.traceabilityCardsWrap.querySelectorAll("[data-card-drawer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.cardDrawer;
+          const [cls, mon] = key.split("|");
+          const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+          if (rec) openDrawer(rec, strandsByKey[key] || []);
+        });
+      });
+    }
 
     el.traceabilityBody.innerHTML = rows
       .map((r) => {
@@ -1452,6 +1610,7 @@
         const isExpanded = state.allExpanded || state.expandedRows.has(r.Ma_Dong);
         const typeTag = r.Tinh_Chat === "Bắt buộc" ? "tag-bb" : "tag-tc";
         const kcTag = r.Kiem_Chung === "Đã kiểm chứng" ? "tag-ok" : "tag-pending";
+        const grpCls = getGroupClass(r.Nhom_Mon);
         const shortPage = shortenPageRef(r.Trang_Muc_Nguon);
         const infoBody = escapeHtml(`<code>${r.Ma_Tai_Lieu}</code> · ${r.Trang_Muc_Nguon}`);
 
@@ -1468,8 +1627,13 @@
           <tr>
             <td><code>${escapeHtml(r.Ma_Dong)}</code></td>
             <td><strong>${escapeHtml(r.Lop)}</strong></td>
-            <td><strong>${escapeHtml(r.Ten_Mon_Hoc)}</strong></td>
-            <td>${escapeHtml(r.Nhom_Mon)}</td>
+            <td>
+              <span class="table-subj-cell">
+                ${renderSubjectBadge(r.Ma_Mon, r.Nhom_Mon)}
+                <strong>${escapeHtml(r.Ten_Mon_Hoc)}</strong>
+              </span>
+            </td>
+            <td><span class="group-pill ${grpCls}">${escapeHtml(r.Nhom_Mon)}</span></td>
             <td><span class="tag ${typeTag}">${escapeHtml(r.Tinh_Chat)}</span></td>
             <td class="num"><strong>${fmtInt(r.So_Tiet_Nam)}</strong></td>
             <td class="num">${fmtDec(r.So_Tiet_Tuan, 1)}</td>
@@ -2155,6 +2319,624 @@
       a.click();
       document.body.removeChild(a);
     }
+    showToast("Đã tải tệp Excel gốc", `${fileName} (43,598 bytes, 5 sheet chuẩn hóa).`);
+    launchConfetti(el.btnDownloadXlsx);
+  }
+
+  // ========================================================================
+  // Toast Notifications & Subtle Celebration Confetti
+  // ========================================================================
+  function showToast(title, message) {
+    if (!el.toastContainer) return;
+    const item = document.createElement("div");
+    item.className = "toast-item";
+    item.innerHTML = `<strong>${escapeHtml(title)}</strong><span>${escapeHtml(message)}</span>`;
+    el.toastContainer.appendChild(item);
+    setTimeout(() => {
+      item.style.opacity = "0";
+      item.style.transform = "translateY(8px)";
+      item.style.transition = "opacity 0.2s ease, transform 0.2s ease";
+      setTimeout(() => item.remove(), 220);
+    }, 3600);
+  }
+
+  function launchConfetti(anchorEl) {
+    if (reduceMotion) return;
+    const rect = anchorEl ? anchorEl.getBoundingClientRect() : null;
+    const ox = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const oy = rect ? rect.top + rect.height / 2 : 120;
+    const colors = ["#0f766e", "#2570ab", "#d46036", "#e09f24", "#4fd1c5"];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement("span");
+      p.className = "confetti-piece";
+      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+      const dist = 46 + Math.random() * 76;
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * dist + 28);
+      p.style.left = `${ox}px`;
+      p.style.top = `${oy}px`;
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", `${dx}px`);
+      p.style.setProperty("--dy", `${dy}px`);
+      p.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 420)}deg`);
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1050);
+    }
+  }
+
+  // ========================================================================
+  // Collapsible Hero Banner
+  // ========================================================================
+  function applyHeroCollapsed(collapsed) {
+    if (!el.heroBody || !el.heroCollapsedBar) return;
+    el.heroBody.classList.toggle("hidden", collapsed);
+    el.heroCollapsedBar.classList.toggle("hidden", !collapsed);
+    if (el.btnToggleHero) el.btnToggleHero.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    if (el.btnExpandHero) el.btnExpandHero.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    try {
+      localStorage.setItem("gdpt2018-hero-collapsed", collapsed ? "1" : "0");
+    } catch (e) {}
+  }
+
+  // ========================================================================
+  // 3D Flippable Student & Supervisor ID Card Modal
+  // ========================================================================
+  function openAuthorModal() {
+    if (!el.authorModal) return;
+    hideTooltip();
+    closeInfoPopover(true);
+    closeDrawer();
+    if (el.idCardFlipper) el.idCardFlipper.classList.remove("is-flipped");
+    if (el.idCardTilt) el.idCardTilt.style.transform = "";
+    el.authorModal.classList.remove("hidden");
+    if (hasGsap && !reduceMotion) {
+      window.gsap.fromTo(el.authorModal, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: "power2.out" });
+      window.gsap.fromTo(el.idCardScene, { scale: 0.94, y: 12 }, { scale: 1, y: 0, duration: 0.28, ease: "back.out(1.4)" });
+    }
+    if (el.btnCloseAuthorModal) el.btnCloseAuthorModal.focus();
+  }
+
+  function closeAuthorModal() {
+    if (!el.authorModal || el.authorModal.classList.contains("hidden")) return;
+    if (el.idCardTilt) el.idCardTilt.style.transform = "";
+    el.authorModal.classList.add("hidden");
+    if (el.btnAuthorCard) el.btnAuthorCard.focus();
+  }
+
+  // ========================================================================
+  // Interactive Explore Panel (Journey / Compare / Sample Weekly Timetable)
+  // ========================================================================
+  function getGradeMetrics(cls) {
+    const allRows = DATA.timetable.filter((r) => r.Ma_Lop === cls);
+    const mandatoryRows = allRows.filter((r) => r.Tinh_Chat === "Bắt buộc");
+    const electiveRows = allRows.filter((r) => r.Tinh_Chat !== "Bắt buộc");
+    const mandatoryYear = mandatoryRows.reduce((s, r) => s + Number(r.So_Tiet_Nam || 0), 0);
+    const mandatoryWeek = mandatoryRows.reduce((s, r) => s + Number(r.So_Tiet_Tuan || 0), 0);
+    const strandTotal = allRows.reduce((s, r) => s + (strandsByKey[`${cls}|${r.Ma_Mon}`] || []).length, 0);
+    return { cls, allRows, mandatoryRows, electiveRows, mandatoryYear, mandatoryWeek, strandTotal };
+  }
+
+  function renderJourneyView() {
+    if (!el.exploreJourney) return;
+    const stationAccents = {
+      L1: "var(--subj-tv)",
+      L2: "var(--subj-toan)",
+      L3: "var(--subj-nn1)",
+      L4: "var(--subj-lsdl)",
+      L5: "var(--subj-hdtn)",
+    };
+
+    const metricsByCls = {};
+    CLASSES.forEach((c) => {
+      metricsByCls[c] = getGradeMetrics(c);
+    });
+
+    const tracksHtml = CLASSES.map((cls, idx) => {
+      const m = metricsByCls[cls];
+      const prev = idx > 0 ? metricsByCls[CLASSES[idx - 1]] : null;
+      const diffWeek = prev ? m.mandatoryWeek - prev.mandatoryWeek : 0;
+      const deltaText = idx === 0 ? "Khởi đầu" : diffWeek > 0 ? `+${fmtDec(diffWeek, 0)} tiết/tuần` : "Ổn định";
+      return `
+        <button
+          type="button"
+          class="journey-station ${state.journeyClass === cls ? "active" : ""}"
+          data-journey-cls="${cls}"
+          style="--station-accent:${stationAccents[cls]};"
+        >
+          <div class="journey-station-top">
+            <span class="journey-grade-wrap"><span class="journey-dot" aria-hidden="true"></span><span class="journey-grade">${CLASS_LABELS[cls]}</span></span>
+            <span class="journey-delta">${deltaText}</span>
+          </div>
+          <div class="journey-metrics">${fmtInt(m.mandatoryYear)} tiết</div>
+          <div class="journey-sub">${fmtDec(m.mandatoryWeek, 0)} tiết/tuần · ${m.mandatoryRows.length} môn bắt buộc</div>
+        </button>
+      `;
+    }).join("");
+
+    const curIdx = CLASSES.indexOf(state.journeyClass);
+    const cur = metricsByCls[state.journeyClass];
+    const prev = curIdx > 0 ? metricsByCls[CLASSES[curIdx - 1]] : null;
+
+    const badges = [];
+    if (!prev) {
+      badges.push('<span class="milestone-badge is-new">Giai đoạn nền tảng: Tiếng Việt chiếm 12 tiết/tuần</span>');
+    } else {
+      const prevMandatorySet = new Set(prev.mandatoryRows.map((r) => r.Ma_Mon));
+      const curMandatorySet = new Set(cur.mandatoryRows.map((r) => r.Ma_Mon));
+      cur.mandatoryRows.forEach((r) => {
+        if (!prevMandatorySet.has(r.Ma_Mon)) {
+          badges.push(`<span class="milestone-badge is-new">+ Bắt buộc mới: ${escapeHtml(r.Ten_Mon_Hoc)} (${fmtDec(r.So_Tiet_Tuan, 0)}t/tuần)</span>`);
+        }
+      });
+      prev.mandatoryRows.forEach((r) => {
+        if (!curMandatorySet.has(r.Ma_Mon)) {
+          badges.push(`<span class="milestone-badge is-change">Chuyển tiếp từ ${escapeHtml(r.Ten_Mon_Hoc)}</span>`);
+        }
+      });
+      cur.mandatoryRows.forEach((r) => {
+        const old = prev.mandatoryRows.find((x) => x.Ma_Mon === r.Ma_Mon);
+        if (old && old.So_Tiet_Tuan !== r.So_Tiet_Tuan) {
+          const sign = r.So_Tiet_Tuan > old.So_Tiet_Tuan ? "+" : "";
+          badges.push(`<span class="milestone-badge is-change">${escapeHtml(r.Ten_Mon_Hoc)}: ${old.So_Tiet_Tuan} → ${r.So_Tiet_Tuan}t/tuần (${sign}${r.So_Tiet_Tuan - old.So_Tiet_Tuan})</span>`);
+        }
+      });
+      if (!badges.length) {
+        badges.push('<span class="milestone-badge">Cấu trúc thời lượng ổn định toàn bộ môn học với lớp trước</span>');
+      }
+    }
+
+    const chipsHtml = cur.allRows
+      .map((r) => {
+        const key = `${r.Ma_Lop}|${r.Ma_Mon}`;
+        const stCount = (strandsByKey[key] || []).length;
+        return `
+          <button type="button" class="journey-subj-chip" data-explore-drawer="${escapeHtml(key)}">
+            ${renderSubjectBadge(r.Ma_Mon, r.Nhom_Mon)}
+            <span>${escapeHtml(r.Ten_Mon_Hoc)}</span>
+            <small>${fmtDec(r.So_Tiet_Tuan, 0)}t · ${stCount} mạch</small>
+          </button>
+        `;
+      })
+      .join("");
+
+    el.exploreJourney.innerHTML = `
+      <div class="journey-track">${tracksHtml}</div>
+      <div class="journey-detail">
+        <div class="journey-detail-head">
+          <h3 class="journey-detail-title">${CLASS_LABELS[cur.cls]} · ${fmtInt(cur.mandatoryYear)} tiết bắt buộc/năm (${fmtDec(cur.mandatoryWeek, 0)} tiết/tuần) · ${cur.strandTotal} mạch nội dung</h3>
+          <button type="button" class="btn btn-outline hero-mini-btn" id="btnJourneyFilterClass">Lọc Dashboard theo ${CLASS_LABELS[cur.cls]}</button>
+        </div>
+        <div class="journey-milestones">${badges.join("")}</div>
+        <div class="journey-subjects">${chipsHtml}</div>
+      </div>
+    `;
+
+    el.exploreJourney.querySelectorAll("[data-journey-cls]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.journeyClass = btn.dataset.journeyCls;
+        renderJourneyView();
+      });
+    });
+
+    el.exploreJourney.querySelectorAll("[data-explore-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [cls, mon] = btn.dataset.exploreDrawer.split("|");
+        const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+        if (rec) openDrawer(rec, strandsByKey[`${cls}|${mon}`] || []);
+      });
+    });
+
+    const filterBtn = document.getElementById("btnJourneyFilterClass");
+    if (filterBtn) {
+      filterBtn.addEventListener("click", () => {
+        setClassFilter(cur.cls);
+        showToast("Đã lọc Dashboard", `Đang hiển thị số liệu riêng cho ${CLASS_LABELS[cur.cls]}.`);
+      });
+    }
+  }
+
+  function renderCompareView() {
+    if (!el.exploreCompare) return;
+    const mA = getGradeMetrics(state.compareA);
+    const mB = getGradeMetrics(state.compareB);
+    const diffYear = mB.mandatoryYear - mA.mandatoryYear;
+    const diffWeek = mB.mandatoryWeek - mA.mandatoryWeek;
+    const diffSubj = mB.mandatoryRows.length - mA.mandatoryRows.length;
+    const diffStrand = mB.strandTotal - mA.strandTotal;
+    const fmtDelta = (val, suffix = "") => `${val > 0 ? "+" : ""}${fmtInt(val)}${suffix}`;
+
+    const optsHtml = (selected) =>
+      CLASSES.map((c) => `<option value="${c}" ${c === selected ? "selected" : ""}>${CLASS_LABELS[c]}</option>`).join("");
+
+    const mapA = {};
+    const mapB = {};
+    mA.allRows.forEach((r) => { mapA[r.Ma_Mon] = r; });
+    mB.allRows.forEach((r) => { mapB[r.Ma_Mon] = r; });
+    const allSubjects = SUBJECT_ORDER.filter((code) => mapA[code] || mapB[code]);
+    const maxWeek = Math.max(12, ...allSubjects.map((c) => Math.max(mapA[c]?.So_Tiet_Tuan || 0, mapB[c]?.So_Tiet_Tuan || 0)));
+
+    const rowsHtml = allSubjects
+      .map((code) => {
+        const a = mapA[code];
+        const b = mapB[code];
+        const ref = b || a;
+        const wA = a ? Number(a.So_Tiet_Tuan) : 0;
+        const wB = b ? Number(b.So_Tiet_Tuan) : 0;
+        const pctA = Math.round((wA / maxWeek) * 100);
+        const pctB = Math.round((wB / maxWeek) * 100);
+        const dW = wB - wA;
+        let diffCls = "tag-ok";
+        let diffText = "Bằng nhau";
+        const isHigherB = CLASSES.indexOf(state.compareB) > CLASSES.indexOf(state.compareA);
+        if (!a && b) {
+          diffCls = "tag-ok";
+          diffText = isHigherB ? `Mới ở ${CLASS_LABELS[state.compareB]}` : `Chỉ ở ${CLASS_LABELS[state.compareB]}`;
+        } else if (a && !b) {
+          diffCls = "tag-tc";
+          diffText = `Chỉ ở ${CLASS_LABELS[state.compareA]}`;
+        } else if (dW !== 0) {
+          diffCls = dW > 0 ? "tag-bb" : "tag-pending";
+          diffText = `${dW > 0 ? "+" : ""}${fmtDec(dW, 0)} tiết/tuần`;
+        }
+        const colorVar = SUBJECT_COLOR_VARS[code] || "var(--accent-fill)";
+        const targetRec = b || a;
+        const drawerKey = `${targetRec.Ma_Lop}|${code}`;
+
+        return `
+          <button type="button" class="compare-diff-row" data-compare-drawer="${escapeHtml(drawerKey)}">
+            <span class="compare-subj-title">
+              ${renderSubjectBadge(code, ref.Nhom_Mon)}
+              <span>${escapeHtml(ref.Ten_Mon_Hoc)}</span>
+            </span>
+            <div class="compare-bars">
+              <div class="compare-bar-line">
+                <strong>${state.compareA}</strong>
+                <div class="compare-bar-track"><div class="compare-bar-fill" style="width:${pctA}%;background:${colorVar};"></div></div>
+                <span>${a ? `${fmtDec(wA, 0)}t (${escapeHtml(a.Tinh_Chat === "Bắt buộc" ? "BB" : "TC")})` : "Không học"}</span>
+              </div>
+              <div class="compare-bar-line">
+                <strong>${state.compareB}</strong>
+                <div class="compare-bar-track"><div class="compare-bar-fill is-b" style="width:${pctB}%;background:${colorVar};"></div></div>
+                <span>${b ? `${fmtDec(wB, 0)}t (${escapeHtml(b.Tinh_Chat === "Bắt buộc" ? "BB" : "TC")})` : "Không học"}</span>
+              </div>
+            </div>
+            <span class="tag ${diffCls} compare-diff-badge">${escapeHtml(diffText)}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    el.exploreCompare.innerHTML = `
+      <div class="compare-controls">
+        <div class="compare-pickers">
+          <label class="compare-select-label">
+            Khối gốc:
+            <select id="compareSelectA" class="compare-select">${optsHtml(state.compareA)}</select>
+          </label>
+          <button type="button" class="btn btn-outline hero-mini-btn" id="btnSwapCompare" title="Đảo hai lớp">⇄ Đổi</button>
+          <label class="compare-select-label">
+            So với:
+            <select id="compareSelectB" class="compare-select">${optsHtml(state.compareB)}</select>
+          </label>
+        </div>
+        <span class="schedule-meta-text">Bấm từng dòng môn học để mở ngăn kéo mạch nội dung</span>
+      </div>
+
+      <div class="compare-summary-grid">
+        <div class="compare-stat-card">
+          <div class="compare-stat-label">Tổng tiết bắt buộc / năm</div>
+          <div class="compare-stat-vals">${fmtInt(mA.mandatoryYear)} → ${fmtInt(mB.mandatoryYear)}</div>
+          <div class="compare-stat-delta">${diffYear === 0 ? "Không đổi" : fmtDelta(diffYear, " tiết/năm")}</div>
+        </div>
+        <div class="compare-stat-card">
+          <div class="compare-stat-label">Số tiết bắt buộc / tuần</div>
+          <div class="compare-stat-vals">${fmtDec(mA.mandatoryWeek, 0)} → ${fmtDec(mB.mandatoryWeek, 0)}</div>
+          <div class="compare-stat-delta">${diffWeek === 0 ? "Không đổi" : `${diffWeek > 0 ? "+" : ""}${fmtDec(diffWeek, 1)} tiết/tuần`}</div>
+        </div>
+        <div class="compare-stat-card">
+          <div class="compare-stat-label">Môn học bắt buộc</div>
+          <div class="compare-stat-vals">${mA.mandatoryRows.length} → ${mB.mandatoryRows.length}</div>
+          <div class="compare-stat-delta">${diffSubj === 0 ? "Giữ nguyên" : fmtDelta(diffSubj, " môn")}</div>
+        </div>
+        <div class="compare-stat-card">
+          <div class="compare-stat-label">Tổng mạch nội dung</div>
+          <div class="compare-stat-vals">${mA.strandTotal} → ${mB.strandTotal}</div>
+          <div class="compare-stat-delta">${diffStrand === 0 ? "Bằng nhau" : fmtDelta(diffStrand, " mạch")}</div>
+        </div>
+      </div>
+
+      <div class="compare-diff-list">${rowsHtml}</div>
+    `;
+
+    const selA = document.getElementById("compareSelectA");
+    const selB = document.getElementById("compareSelectB");
+    const btnSwap = document.getElementById("btnSwapCompare");
+    if (selA) selA.addEventListener("change", () => { state.compareA = selA.value; renderCompareView(); });
+    if (selB) selB.addEventListener("change", () => { state.compareB = selB.value; renderCompareView(); });
+    if (btnSwap) btnSwap.addEventListener("click", () => {
+      const tmp = state.compareA;
+      state.compareA = state.compareB;
+      state.compareB = tmp;
+      renderCompareView();
+    });
+
+    el.exploreCompare.querySelectorAll("[data-compare-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [cls, mon] = btn.dataset.compareDrawer.split("|");
+        const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+        if (rec) openDrawer(rec, strandsByKey[`${cls}|${mon}`] || []);
+      });
+    });
+  }
+
+  function buildWeeklySchedule(cls) {
+    const mandatory = DATA.timetable.filter((r) => r.Ma_Lop === cls && r.Tinh_Chat === "Bắt buộc");
+    const byMon = {};
+    const remaining = {};
+    let totalTarget = 0;
+
+    mandatory.forEach((r) => {
+      byMon[r.Ma_Mon] = r;
+      const cnt = Math.round(Number(r.So_Tiet_Tuan || 0));
+      remaining[r.Ma_Mon] = cnt;
+      totalTarget += cnt;
+    });
+
+    // 5 days x 6 slots (0..3: S1..S4 morning, 4: C1 afternoon, 5: C2 afternoon)
+    const grid = Array.from({ length: 5 }, () => Array(6).fill(null));
+    const slotCount = totalTarget <= 25 ? 5 : 6;
+    const activeSlots = [];
+
+    // Order candidate slots: morning (0..3), C1 (4), then C2 (5 on Mon, Wed, Fri if needed)
+    for (let s = 0; s < 5; s++) {
+      for (let d = 0; d < 5; d++) activeSlots.push([d, s]);
+    }
+    if (totalTarget > 25) {
+      const extraDays = totalTarget >= 30 ? [0, 1, 2, 3, 4] : [0, 2, 4];
+      extraDays.forEach((d) => activeSlots.push([d, 5]));
+    }
+
+    const place = (d, s, mon) => {
+      if (grid[d][s] !== null || !(remaining[mon] > 0)) return false;
+      grid[d][s] = byMon[mon];
+      remaining[mon] -= 1;
+      return true;
+    };
+
+    // Anchor HDTN (Flag ceremony Mon S1, Theme Wed C1, Class activity Fri)
+    if (remaining.HDTN > 0) place(0, 0, "HDTN");
+    if (remaining.HDTN > 0) place(2, 4, "HDTN");
+    if (remaining.HDTN > 0) place(4, slotCount >= 6 ? 5 : 4, "HDTN");
+
+    // Round-robin distribution for remaining subjects so each subject spreads nicely across Mon-Fri
+    const pool = [];
+    const fillOrder = ["TV", "TOAN", "NN1", "TNXH", "LSDL", "KHOA_HOC", "TIN_CN", "DAO_DUC", "NGHE_THUAT", "GDTC", "HDTN"];
+    const maxCnt = Math.max(0, ...Object.values(remaining));
+    for (let round = 0; round < maxCnt; round++) {
+      fillOrder.forEach((mon) => {
+        if ((remaining[mon] || 0) > 0) {
+          pool.push(mon);
+          remaining[mon] -= 1;
+        }
+      });
+    }
+
+    // Spread morning/afternoon evenly
+    let pIdx = 0;
+    for (let s = 0; s < slotCount; s++) {
+      for (let d = 0; d < 5; d++) {
+        if (s === 5 && totalTarget === 28 && !(d === 0 || d === 2 || d === 4)) continue;
+        if (grid[d][s] === null && pIdx < pool.length) {
+          grid[d][s] = byMon[pool[pIdx++]];
+        }
+      }
+    }
+
+    return { grid, slotCount, totalTarget, electives: DATA.timetable.filter((r) => r.Ma_Lop === cls && r.Tinh_Chat !== "Bắt buộc") };
+  }
+
+  function renderScheduleView() {
+    if (!el.exploreSchedule) return;
+    const { grid, slotCount, totalTarget, electives } = buildWeeklySchedule(state.scheduleClass);
+    const dayNames = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"];
+    const slotLabels = ["Tiết 1", "Tiết 2", "Tiết 3", "Tiết 4", "Chiều 1", "Chiều 2"];
+
+    const pillsHtml = CLASSES.map(
+      (c) =>
+        `<button type="button" class="seg-btn ${state.scheduleClass === c ? "active" : ""}" data-sched-cls="${c}">${CLASS_LABELS[c]}</button>`
+    ).join("");
+
+    const buildRows = (fromSlot, toSlot) => {
+      let html = "";
+      for (let s = fromSlot; s < toSlot; s++) {
+        html += `<tr><th class="schedule-slot-col" scope="row">${slotLabels[s]}</th>`;
+        for (let d = 0; d < 5; d++) {
+          const rec = grid[d][s];
+          if (!rec) {
+            html += '<td class="schedule-empty-cell">Tự học / CLB</td>';
+          } else {
+            const grpCls = getGroupClass(rec.Nhom_Mon);
+            const key = `${rec.Ma_Lop}|${rec.Ma_Mon}`;
+            html += `
+              <td>
+                <button type="button" class="schedule-lesson-btn ${grpCls}" data-sched-drawer="${escapeHtml(key)}">
+                  ${renderSubjectBadge(rec.Ma_Mon, rec.Nhom_Mon)}
+                  <span>${escapeHtml(rec.Ten_Mon_Hoc)}</span>
+                </button>
+              </td>
+            `;
+          }
+        }
+        html += "</tr>";
+      }
+      return html;
+    };
+
+    const electiveNote = electives.length
+      ? electives.map((e) => `<code>${escapeHtml(e.Ten_Mon_Hoc)}: ${fmtDec(e.So_Tiet_Tuan, 0)} tiết/tuần (Tự chọn)</code>`).join(" ")
+      : "";
+
+    el.exploreSchedule.innerHTML = `
+      <div class="schedule-controls">
+        <div class="schedule-grade-pills" role="group" aria-label="Chọn lớp xem thời khóa biểu mẫu">${pillsHtml}</div>
+        <span class="schedule-meta-text">Minh họa xếp đủ <strong>${totalTarget} tiết bắt buộc/tuần</strong> · Bấm ô môn học để xem mạch nội dung</span>
+      </div>
+      <div class="schedule-wrap">
+        <table class="schedule-grid">
+          <thead>
+            <tr>
+              <th class="schedule-slot-col">Buổi</th>
+              ${dayNames.map((d) => `<th>${d}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="schedule-session-row"><td colspan="6">Buổi sáng (4 tiết/ngày)</td></tr>
+            ${buildRows(0, 4)}
+            <tr class="schedule-session-row"><td colspan="6">Buổi chiều (${slotCount === 5 ? "1 tiết/ngày" : "1–2 tiết/ngày"})</td></tr>
+            ${buildRows(4, slotCount)}
+          </tbody>
+        </table>
+      </div>
+      <div class="schedule-elective-note">
+        <span>Ngoài khung bắt buộc:</span> ${electiveNote}
+      </div>
+    `;
+
+    el.exploreSchedule.querySelectorAll("[data-sched-cls]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.scheduleClass = btn.dataset.schedCls;
+        renderScheduleView();
+      });
+    });
+
+    el.exploreSchedule.querySelectorAll("[data-sched-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [cls, mon] = btn.dataset.schedDrawer.split("|");
+        const rec = DATA.timetable.find((r) => r.Ma_Lop === cls && r.Ma_Mon === mon);
+        if (rec) openDrawer(rec, strandsByKey[`${cls}|${mon}`] || []);
+      });
+    });
+  }
+
+  function renderExplorePanel() {
+    if (el.exploreTabBtns) {
+      el.exploreTabBtns.forEach((b) => {
+        const active = b.dataset.explore === state.exploreMode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+    if (el.exploreJourney) el.exploreJourney.classList.toggle("hidden", state.exploreMode !== "journey");
+    if (el.exploreCompare) el.exploreCompare.classList.toggle("hidden", state.exploreMode !== "compare");
+    if (el.exploreSchedule) el.exploreSchedule.classList.toggle("hidden", state.exploreMode !== "schedule");
+
+    if (state.exploreMode === "journey") renderJourneyView();
+    if (state.exploreMode === "compare") renderCompareView();
+    if (state.exploreMode === "schedule") renderScheduleView();
+  }
+
+  // ========================================================================
+  // Guided 4-Step Interactive Tour
+  // ========================================================================
+  const TOUR_STEPS = [
+    {
+      selector: ".filter-section",
+      title: "1. Bộ lọc lớp học & môn học",
+      body: "Chọn nhanh từ Lớp 1 đến Lớp 5 (hoặc gõ từ khóa vào ô tìm kiếm). Toàn bộ KPI và 4 biểu đồ bên dưới tự động cập nhật ngay lập tức.",
+    },
+    {
+      selector: "#explorePanel",
+      title: "2. Khám phá lộ trình 5 năm & Thời khóa biểu",
+      body: "Chuyển qua lại giữa Lộ trình 5 năm, So sánh 2 lớp cạnh nhau và Thời khóa biểu mẫu khớp chuẩn 25, 28 hoặc 30 tiết/tuần.",
+    },
+    {
+      selector: "#traceabilityPanel",
+      title: "3. Thẻ màu trực quan & Bảng truy vết PDF",
+      body: "Xem từng môn dạng Thẻ màu sinh động hoặc chuyển về Dạng bảng để mở rộng mạch nội dung và đối chiếu số trang văn bản gốc.",
+    },
+    {
+      selector: "#mainNavTabs",
+      title: "4. Kho nguồn PDF, Minh bạch AI & Dữ liệu Excel",
+      body: "Kiểm tra 20 văn bản pháp quy, nhật ký hiệu đính AI và xem nguyên bản 5 Sheet Excel kèm công thức SUMIFS và nút tải tệp .xlsx.",
+    },
+  ];
+
+  function positionTourStep() {
+    if (state.tourIndex < 0 || !el.tourOverlay || el.tourOverlay.classList.contains("hidden")) return;
+    const step = TOUR_STEPS[state.tourIndex];
+    const target = document.querySelector(step.selector);
+    if (!target) return;
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const top = Math.max(8, r.top - pad);
+    const left = Math.max(8, r.left - pad);
+    const width = Math.min(window.innerWidth - left - 8, r.width + pad * 2);
+    const height = Math.min(window.innerHeight - top - 8, r.height + pad * 2);
+
+    el.tourSpotlight.style.top = `${top}px`;
+    el.tourSpotlight.style.left = `${left}px`;
+    el.tourSpotlight.style.width = `${Math.max(40, width)}px`;
+    el.tourSpotlight.style.height = `${Math.max(40, height)}px`;
+
+    const popRect = el.tourPopover.getBoundingClientRect();
+    let popTop;
+    let popLeft;
+    if (r.height > window.innerHeight * 0.62) {
+      popTop = Math.max(12, window.innerHeight - popRect.height - 16);
+      popLeft = Math.max(12, window.innerWidth - popRect.width - 16);
+    } else {
+      popTop = r.bottom + 14;
+      if (popTop + popRect.height > window.innerHeight - 12) {
+        popTop = Math.max(12, r.top - popRect.height - 14);
+      }
+      popLeft = Math.max(12, Math.min(r.left, window.innerWidth - popRect.width - 12));
+    }
+    el.tourPopover.style.top = `${popTop}px`;
+    el.tourPopover.style.left = `${popLeft}px`;
+  }
+
+  function renderTourStep() {
+    if (state.tourIndex < 0 || state.tourIndex >= TOUR_STEPS.length) return;
+    const step = TOUR_STEPS[state.tourIndex];
+    const target = document.querySelector(step.selector);
+    if (!target) {
+      closeTour(false);
+      return;
+    }
+
+    el.tourStepBadge.textContent = `Bước ${state.tourIndex + 1} / ${TOUR_STEPS.length}`;
+    el.tourTitle.textContent = step.title;
+    el.tourBody.textContent = step.body;
+    el.btnTourPrev.disabled = state.tourIndex === 0;
+    el.btnTourNext.textContent = state.tourIndex === TOUR_STEPS.length - 1 ? "Hoàn tất" : "Tiếp theo";
+
+    el.tourOverlay.classList.remove("hidden");
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    requestAnimationFrame(() => {
+      positionTourStep();
+      setTimeout(positionTourStep, 260);
+    });
+  }
+
+  function startTour() {
+    hideTooltip();
+    closeInfoPopover(true);
+    closeDrawer();
+    closeAuthorModal();
+    if (state.activeTab !== "dashboard") switchTab("dashboard");
+    state.tourIndex = 0;
+    renderTourStep();
+  }
+
+  function closeTour(completed = false) {
+    if (state.tourIndex < 0) return;
+    state.tourIndex = -1;
+    if (el.tourOverlay) el.tourOverlay.classList.add("hidden");
+    if (completed) {
+      showToast("Hoàn tất tham quan", "Chúc cô và các bạn trải nghiệm Bản đồ số GDPT 2018 thuận tiện!");
+      launchConfetti(el.btnStartTour);
+    }
   }
 
   // ========================================================================
@@ -2380,12 +3162,138 @@
     if (e.target === el.detailDrawer) closeDrawer();
   });
 
+  // Hero Banner Controls
+  if (el.btnToggleHero) el.btnToggleHero.addEventListener("click", () => applyHeroCollapsed(true));
+  if (el.btnExpandHero) el.btnExpandHero.addEventListener("click", () => applyHeroCollapsed(false));
+  if (el.btnHeroAuthor) el.btnHeroAuthor.addEventListener("click", openAuthorModal);
+  if (el.btnHeroTour) el.btnHeroTour.addEventListener("click", startTour);
+  if (el.btnCertHero) {
+    el.btnCertHero.addEventListener("click", () => {
+      showToast("Chứng nhận đối chiếu PDF gốc", "50/50 thời lượng (100%) · 206/216 mạch nội dung (95,4%) từ 20 văn bản pháp quy.");
+      launchConfetti(el.btnCertHero);
+    });
+  }
+
+  // Explore Panel Sub-Tabs
+  if (el.exploreTabBtns) {
+    el.exploreTabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.exploreMode = btn.dataset.explore;
+        renderExplorePanel();
+      });
+    });
+  }
+
+  // Traceability View Mode Switcher (Cards <-> Table)
+  if (el.traceViewBtns) {
+    el.traceViewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.traceView = btn.dataset.traceView;
+        renderTraceabilityTable(getFilteredData().rows);
+      });
+    });
+  }
+
+  // 3D Flippable Student ID Card Modal Controls
+  if (el.btnAuthorCard) el.btnAuthorCard.addEventListener("click", openAuthorModal);
+  if (el.btnCloseAuthorModal) el.btnCloseAuthorModal.addEventListener("click", closeAuthorModal);
+  if (el.authorModal) {
+    el.authorModal.addEventListener("click", (e) => {
+      if (e.target === el.authorModal) closeAuthorModal();
+    });
+  }
+  if (el.btnFlipToBack && el.idCardFlipper) {
+    el.btnFlipToBack.addEventListener("click", () => el.idCardFlipper.classList.add("is-flipped"));
+  }
+  if (el.btnFlipToFront && el.idCardFlipper) {
+    el.btnFlipToFront.addEventListener("click", () => el.idCardFlipper.classList.remove("is-flipped"));
+  }
+  if (el.btnCertCard) {
+    el.btnCertCard.addEventListener("click", () => {
+      showToast("Chứng nhận Liêm chính AI", "10 bản kiểm chứng AI + 4 Nhật ký Prompt lưu vết đầy đủ trong Excel.");
+      launchConfetti(el.btnCertCard);
+    });
+  }
+  if (el.btnAuthorGoTransparency) {
+    el.btnAuthorGoTransparency.addEventListener("click", () => {
+      closeAuthorModal();
+      switchTab("transparency");
+    });
+  }
+  if (el.btnAuthorGoExcel) {
+    el.btnAuthorGoExcel.addEventListener("click", () => {
+      closeAuthorModal();
+      switchTab("excel");
+    });
+  }
+  if (el.idCardScene && el.idCardTilt) {
+    el.idCardScene.addEventListener("pointermove", (e) => {
+      if (reduceMotion || e.pointerType !== "mouse") return;
+      const r = el.idCardScene.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 7;
+      const ry = (px - 0.5) * 9;
+      el.idCardTilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (el.idCardGlare) {
+        el.idCardGlare.style.background = `radial-gradient(circle at ${Math.round(px * 100)}% ${Math.round(py * 100)}%, rgba(255,255,255,0.2), transparent 58%)`;
+      }
+    });
+    el.idCardScene.addEventListener("pointerleave", () => {
+      el.idCardTilt.style.transform = "";
+    });
+  }
+
+  // Guided Tour Controls
+  if (el.btnStartTour) el.btnStartTour.addEventListener("click", startTour);
+  if (el.btnTourClose) el.btnTourClose.addEventListener("click", () => closeTour(false));
+  if (el.tourOverlay) {
+    el.tourOverlay.addEventListener("click", (e) => {
+      if (e.target === el.tourOverlay) closeTour(false);
+    });
+  }
+  if (el.btnTourPrev) {
+    el.btnTourPrev.addEventListener("click", () => {
+      if (state.tourIndex > 0) {
+        state.tourIndex -= 1;
+        renderTourStep();
+      }
+    });
+  }
+  if (el.btnTourNext) {
+    el.btnTourNext.addEventListener("click", () => {
+      if (state.tourIndex < TOUR_STEPS.length - 1) {
+        state.tourIndex += 1;
+        renderTourStep();
+      } else {
+        closeTour(true);
+      }
+    });
+  }
+  window.addEventListener("resize", positionTourStep);
+  window.addEventListener("scroll", positionTourStep, { passive: true });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      closeTour(false);
+      closeAuthorModal();
       closeDrawer();
       closeAllDropdowns(null);
       closeInfoPopover(true);
       return;
+    }
+
+    if (state.tourIndex >= 0) {
+      if (e.key === "ArrowRight" && el.btnTourNext) {
+        e.preventDefault();
+        el.btnTourNext.click();
+        return;
+      }
+      if (e.key === "ArrowLeft" && el.btnTourPrev && !el.btnTourPrev.disabled) {
+        e.preventDefault();
+        el.btnTourPrev.click();
+        return;
+      }
     }
 
     const activeTag = document.activeElement && document.activeElement.tagName;
@@ -2409,8 +3317,14 @@
 
   // Boot
   applyTheme(getTheme(), false);
+  try {
+    if (localStorage.getItem("gdpt2018-hero-collapsed") === "1") {
+      applyHeroCollapsed(true);
+    }
+  } catch (e) {}
   populateSubjectOptions();
   syncFilterControls(false);
+  renderExplorePanel();
   renderAll();
   renderSourcesTable();
   renderTransparencyTab();
