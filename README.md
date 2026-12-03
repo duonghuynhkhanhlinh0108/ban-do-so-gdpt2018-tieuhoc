@@ -21,7 +21,7 @@
 | **Sinh viên thực hiện** | **Dương Huỳnh Khánh Linh** |
 | **Mã sinh viên / Lớp** | `3220223024` · Lớp `23STC` |
 | **Ngành đào tạo** | Sư phạm Tin học và Công nghệ Tiểu học |
-| **Giảng viên hướng dẫn** | **ThS. Võ Thị Bích Thủy** |
+| **Giảng viên hướng dẫn** | **TS. Võ Thị Bích Thủy** |
 
 ---
 
